@@ -25,12 +25,20 @@ const GAMBAR_IKON = {
   tandai: 'M4 2.5h8v11L8 10.5l-4 3z',
   bawah: 'M3 5.5 8 10.5l5-5',
   kanan: 'M6 3l5 5-5 5',
-  kisi: 'M2.5 2.5h4v4h-4z M9.5 2.5h4v4h-4z M2.5 9.500h4v4h-4z M9.500 9.500h4v4h-4z',
+  rumah: 'M2.5 7.2 8 2.5l5.5 4.7v6.3h-3.7V9.8H6.2v3.7H2.5z',
+  buku: 'M8 4.2C6.5 3 4.5 2.7 2 2.9v9.3c2.5-.2 4.5.1 6 1.3 1.5-1.2 3.5-1.5 6-1.3V2.9c-2.5-.2-4.5.1-6 1.3z M8 4.2v9.3',
+  daftar: 'M2.2 4.2l1.2 1.2 2-2.4 M2.2 10.7l1.2 1.2 2-2.4 M8 4.5h6 M8 11h6',
+  jam: 'M8 14.2a5.7 5.7 0 1 0 0-11.4 5.7 5.7 0 0 0 0 11.4z M8 5.3v3.2l2 1.3 M6.5 1h3',
+  grafik: 'M2.5 13.5V9 M6.2 13.5V5.5 M9.9 13.5V8 M13.5 13.5V2.5',
+  pena: 'M10.8 2.7l2.5 2.5-7.6 7.6-3.2.7.7-3.2z',
+  bidik: 'M8 2.8a5.2 5.2 0 1 0 0 10.4A5.2 5.2 0 0 0 8 2.8z M8 1v3.200 M8 11.800V15 M1 8h3.200 M11.800 8H15',
+  keluar: 'M6 2.5H2.8v11H6 M10 4.8 13.2 8 10 11.2 M13 8H6',
+  kisi: 'M2.5 2.5h4v4h-4z M9.5 2.5h4v4h-4z M2.5 9.5h4v4h-4z M9.5 9.5h4v4h-4z',
 };
 
 export const ikon = (nama, isi = false) => svg('svg', {
   viewBox: '0 0 16 16', class: 'ikon', fill: isi ? 'currentColor' : 'none', stroke: 'currentColor',
-  'stroke-width': nama === 'tandai' || nama === 'kisi' ? 1.5 : 2,
+  'stroke-width': ['benar', 'salah', 'bawah', 'kanan'].includes(nama) ? 2 : 1.4,
   'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true',
 }, svg('path', { d: GAMBAR_IKON[nama] }));
 

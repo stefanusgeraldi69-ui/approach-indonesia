@@ -10,6 +10,7 @@ Materi persiapan dan latihan soal, bukan training resmi dan tidak berafiliasi de
 - `web/server.mjs`: server lokal untuk mencoba situs dengan bank soal lengkap.
 - `web/build.mjs`: membuat situs statis berisi soal contoh.
 - `web/unggah.mjs`: mengunggah hasilnya ke cabang `gh-pages`.
+- `web/materi/` dan `web/buat-pdf.mjs`: sumber PDF materi dan pembuatnya.
 
 Bank soal lengkap tidak disertakan di repo ini.
 
