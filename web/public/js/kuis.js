@@ -1,5 +1,5 @@
 // Latihan dan simulasi.
-import { acak, el, ikon, paragraf, persen, pesanGalat, tanya, tautan, tombol } from './alat.js';
+import { acak, el, gerak, ikon, paragraf, persen, pesanGalat, tanya, tautan, tombol } from './alat.js';
 import { DETIK_PER_SOAL, NILAI_LULUS, bank, namaSubjek, nilai, nilaiSemua } from './data.js';
 import { garisTengah } from './gambar.js';
 import * as simpan from './simpan.js';
@@ -28,7 +28,7 @@ export function kartuPilihan(soal, { dipilih, hasil, onpilih, nama = 'jawaban' }
       input.checked = dipilih === huruf;
       return el('label', { class: ['opsi', hasil && 'terkunci', kunci && 'kunci', keliru && 'keliru'].filter(Boolean).join(' ') },
         input,
-        el('span', { class: 'rambu' }, kunci ? ikon('benar') : keliru ? ikon('salah') : huruf),
+        el('span', { class: 'huruf' }, kunci ? ikon('benar') : keliru ? ikon('salah') : huruf),
         el('span', { class: 'isi-opsi' }, el('span', { lang: 'en' }, teks),
           kunci && el('small', {}, dipilih === huruf ? 'Jawabanmu benar' : 'Jawaban yang benar'),
           keliru && el('small', {}, 'Jawabanmu')));
@@ -72,6 +72,7 @@ export function halamanKuis(wadah) {
 }
 
 export function tinggalkanKuis() {
+  document.body.classList.remove('fokus');
   clearInterval(detak);
 }
 
@@ -80,7 +81,7 @@ export function tinggalkanKuis() {
 function daftarNomor() {
   // Di latihan, yang bisa dibuka hanya soal yang sudah dijawab dan soal berikutnya.
   const batas = simulasi() ? -1 : sesi.ids.findIndex((x) => !sesi.hasil[x]);
-  return el('nav', { class: `nomor ${simulasi() ? '' : 'nomor-latihan'}`, 'aria-label': 'Daftar soal' },
+  return el('nav', { class: 'nomor', 'aria-label': 'Daftar soal' },
     sesi.ids.map((x, i) => {
       const h = sesi.hasil[x];
       const status = h ? (h.benar ? 'benar' : 'salah') : sesi.jawaban[x] ? 'terisi' : '';
@@ -96,12 +97,12 @@ function daftarNomor() {
     }));
 }
 
-function alatSoal(id) {
-  const tanda = el('button', { type: 'button', class: 'alat-soal' });
+function tombolTanda(id) {
+  const tanda = el('button', { type: 'button', class: 'alat' });
   const gambarTanda = () => {
     const aktif = simpan.ditandai(id);
     tanda.setAttribute('aria-pressed', aktif);
-    tanda.replaceChildren(ikon('tandai', aktif), aktif ? 'Ditandai' : 'Tandai soal');
+    tanda.replaceChildren(ikon('tandai', aktif), aktif ? 'Ditandai' : 'Tandai');
   };
   tanda.addEventListener('click', () => {
     simpan.ubahTanda(id);
@@ -109,16 +110,19 @@ function alatSoal(id) {
     isi.querySelector('.nomor [aria-current]')?.classList.toggle('bertanda', simpan.ditandai(id));
   });
   gambarTanda();
+  return tanda;
+}
 
+function catatanSoal(id, soal) {
   const kotak = el('textarea', { rows: 3, id: 'catatan-soal', oninput: (e) => simpan.simpanCatatan(id, e.target.value) });
   kotak.value = simpan.catatan(id);
-  return el('div', { class: 'alat-alat' },
-    tanda,
-    el('a', { class: 'alat-soal', target: '_blank', rel: 'noopener', href: `${LAPOR}?title=${encodeURIComponent(`Laporan soal ${id}`)}` }, 'Laporkan soal'),
+  return el('div', { class: 'bawah-soal' },
     el('details', { class: 'catatan-soal', open: Boolean(kotak.value) },
-      el('summary', {}, 'Catatan pribadi'),
+      el('summary', {}, 'Catatan pribadi', ikon('bawah')),
       el('label', { for: 'catatan-soal', class: 'kecil' }, 'Hanya tersimpan di browser ini.'),
-      kotak));
+      kotak),
+    el('p', { class: 'kecil' }, id, soal.status === 'published' ? '. ' : '. Soal ini masih draft dan belum direview instruktur. ',
+      el('a', { target: '_blank', rel: 'noopener', href: `${LAPOR}?title=${encodeURIComponent(`Laporan soal ${id}`)}` }, 'Laporkan soal')));
 }
 
 function halamanSoal() {
@@ -128,31 +132,38 @@ function halamanSoal() {
   const sim = simulasi();
   const terakhir = sesi.ke === sesi.ids.length - 1;
   const lanjut = sim || hasil;
+  // Simulasi selalu menampilkan daftar soal. Latihan menampilkan pembahasan setelah dijawab.
+  const sisi = sim ? daftarNomor() : hasil && kotakPembahasan(hasil);
 
   const form = el('form', {
-    class: 'ruang-kerja lebar',
+    class: 'ruang-kerja',
     onsubmit: (e) => { e.preventDefault(); if (!sim && !hasil) periksa(id); },
   },
-  kartuPilihan(soal, { dipilih: sesi.jawaban[id], hasil, onpilih: (h) => pilih(id, h) }),
-  el('div', { class: 'sisi' }, hasil && kotakPembahasan(hasil), daftarNomor(), alatSoal(id)),
-  el('div', { class: 'bilah' },
+  el('div', { class: `lebar meja ${sisi ? '' : 'sendiri'}` },
+    el('div', { class: 'soal' }, kartuPilihan(soal, { dipilih: sesi.jawaban[id], hasil, onpilih: (h) => pilih(id, h) })),
+    sisi && el('div', { class: 'sisi' }, sisi),
+    catatanSoal(id, soal)),
+  el('div', { class: 'bilah' }, el('div', { class: 'lebar' },
+    el('p', { class: 'pintasan' }, el('kbd', {}, 'A'), ' sampai ', el('kbd', {}, 'D'), ' untuk memilih, ', el('kbd', {}, 'Enter'), ' untuk lanjut'),
     sim && tombol('Sebelumnya', () => pindah(sesi.ke - 1), '', { disabled: sesi.ke === 0 }),
     !lanjut && el('button', { type: 'submit', class: 'tombol utama', id: 'periksa', disabled: !sesi.jawaban[id] }, 'Periksa jawaban'),
     lanjut && !terakhir && tombol('Soal berikutnya', () => pindah(sesi.ke + 1), 'utama'),
-    lanjut && terakhir && tombol(sim ? 'Selesai dan lihat nilai' : 'Lihat hasil', () => akhiri(), 'utama')),
-  el('div', { class: 'kaki-soal' },
-    el('p', { class: 'pintasan' }, 'Pintasan: tekan A, B, C, atau D untuk memilih, lalu Enter untuk lanjut.'),
-    el('p', {}, id, soal.status === 'published' ? '' : '. Soal ini masih draft dan belum direview instruktur.')));
+    lanjut && terakhir && tombol(sim ? 'Selesai dan lihat nilai' : 'Lihat hasil', () => akhiri(), 'utama'))));
 
-  const sisa = sesi.ids.length - sesi.ke - 1;
+  document.body.classList.add('fokus');
   isi.replaceChildren(
-    el('div', { class: 'landasan' }, el('div', { class: 'lebar' },
-      el('span', { class: 'rambu sisa', title: `${sisa} soal lagi setelah ini`, 'aria-hidden': 'true' }, String(sisa)),
-      el('div', {},
-        el('h1', {}, `Soal ${sesi.ke + 1} dari ${sesi.ids.length}`),
-        el('p', {}, sim ? sesi.judul : `${namaSubjek(soal.subjek)}, ${soal.topik}`)),
-      garisTengah(sesi),
-      sim && el('p', { class: 'waktu', id: 'waktu', role: 'timer' }))),
+    el('div', { class: 'bar-kuis' },
+      el('div', { class: 'lebar' },
+        el('a', { class: 'alat', href: '#/bank' }, ikon('salah'), 'Tutup'),
+        el('div', { class: 'judul-kuis' },
+          el('h1', {}, `Soal ${sesi.ke + 1} dari ${sesi.ids.length}`),
+          el('p', {}, sim ? sesi.judul : `${namaSubjek(soal.subjek)}, ${soal.topik}`)),
+        el('div', { class: 'alat-kanan' },
+          sim && el('p', { class: 'waktu', id: 'waktu', role: 'timer' }),
+          tombolTanda(id),
+          !sim && el('button', { type: 'button', class: 'alat', popovertarget: 'daftar-soal' }, ikon('kisi'), 'Daftar soal'))),
+      garisTengah(sesi)),
+    ...(sim ? [] : [el('div', { id: 'daftar-soal', popover: 'auto' }, el('p', {}, 'Yang bisa dibuka: soal yang sudah dijawab dan soal berikutnya.'), daftarNomor())]),
     form);
   if (sim) tulisWaktu();
   window.scrollTo(0, 0);
@@ -171,9 +182,11 @@ function pilih(id, huruf) {
 }
 
 function pindah(ke) {
+  const arah = Math.sign(ke - sesi.ke);
   sesi.ke = ke;
   simpan.simpanSesi(sesi);
   halamanSoal();
+  gerak(isi.querySelector('.meja'), { transform: `translateX(${arah * 40}px)`, opacity: 0 });
 }
 
 // Mencegah klik ganda selama data diambil.
@@ -182,7 +195,7 @@ async function kerjakan(aksi) {
   sibuk = true;
   try { await aksi(); } catch (e) {
     isi.querySelector('.galat')?.remove();
-    isi.querySelector('.bilah')?.before(el('p', { class: 'galat', role: 'alert' }, pesanGalat(e)));
+    isi.querySelector('.bilah .lebar')?.prepend(el('p', { class: 'galat', role: 'alert' }, pesanGalat(e)));
   } finally { sibuk = false; }
 }
 
@@ -190,7 +203,13 @@ const periksa = (id) => kerjakan(async () => {
   sesi.hasil[id] = await nilai(id, sesi.jawaban[id]);
   simpan.catatJawaban(id, sesi.hasil[id].benar);
   simpan.simpanSesi(sesi);
+  const kiri = () => isi.querySelector('.soal').getBoundingClientRect().left;
+  const semula = kiri();
   halamanSoal();
+  // Soalnya bergeser memberi tempat, dan pembahasan datang dari sisi kanan.
+  const geser = { transform: `translateX(${semula - kiri()}px)` };
+  if (semula !== kiri()) for (const e of isi.querySelectorAll('.soal, .bawah-soal')) gerak(e, geser);
+  gerak(isi.querySelector('.sisi'), { transform: 'translateX(48px)', opacity: 0 });
   document.getElementById('bahasan').scrollIntoView({ block: 'nearest' });
 });
 
@@ -239,7 +258,7 @@ function halamanHasil() {
           el('span', { class: `tanda ${h.benar ? 'benar' : 'salah'}` }, ikon(h.benar ? 'benar' : 'salah')),
           el('span', {},
             el('strong', {}, `Soal ${i + 1}, ${h.benar ? 'benar' : h.jawaban ? 'salah' : 'tidak dijawab'}`),
-            el('span', { lang: 'en' }, soal.pertanyaan))),
+            el('span', { lang: 'en' }, soal.pertanyaan)), ikon('bawah')),
         el('div', { class: 'rinci' },
           !h.benar && h.jawaban && el('p', {}, `Jawabanmu: ${h.jawaban}. `, el('span', { lang: 'en' }, soal.pilihan[h.jawaban])),
           el('p', {}, `Jawaban benar: ${h.kunci}. `, el('span', { lang: 'en' }, soal.pilihan[h.kunci])),

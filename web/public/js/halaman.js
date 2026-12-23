@@ -1,26 +1,26 @@
 // Semua halaman selain kuis.
-import { acak, el, ikon, paragraf, persen, pesanGalat, tanya, tautan, tombol } from './alat.js';
+import { acak, el, gerak, ikon, paragraf, persen, pesanGalat, segmen, tanya, tautan, tombol } from './alat.js';
 import {
   DETIK_PER_SOAL, LISENSI, NILAI_LULUS, SOAL_UJIAN, SUBJEK,
   bank, config, kirimReview, muatReview, namaSubjek, nilai, soalUntuk, subjekUntuk,
 } from './data.js';
-import { gambarHolding } from './gambar.js';
+import { cincin, entryHolding, lambang } from './gambar.js';
 import { kartuPilihan, kotakPembahasan, mulai, sesiAktif } from './kuis.js';
 import * as simpan from './simpan.js';
 
 const lebar = (...anak) => el('div', { class: 'lebar' }, ...anak);
 const halaman = (judul, ...anak) => el('div', { class: 'lebar halaman' }, el('h1', {}, judul), ...anak);
-const rambu = (teks) => el('span', { class: 'rambu', 'aria-hidden': 'true' }, teks);
 const demo = () => config.mode === 'demo';
 const menitUntuk = (n) => Math.round((n * DETIK_PER_SOAL) / 60);
 
 // ---------- Beranda ----------
 
+// [aturan, pasal, Indonesia, keterangan, Amerika, keterangan]
 const BEDA = [
-  ['VFR cruising level', 'dibagi empat kuadran magnetic track', 'CASR 91.159', 'Di FAA hanya dua bagian.'],
-  ['Altimeter 1013.2 mb', 'dipakai mulai 13.000 kaki di sebelah barat bujur 135° timur, dan mulai 18.000 kaki di sebelah timurnya', 'CASR 91.121', 'Di FAA mulai 18.000 kaki di mana pun.'],
-  ['VFR malam', 'dilarang kecuali diizinkan Director', 'CASR 91.152', 'Di FAA boleh, dengan syarat cuaca malam.'],
-  ['Kecelakaan', 'dilaporkan tertulis ke KNKT dalam 24 jam', 'CASR 830.6', 'Di Amerika laporannya ke NTSB.'],
+  ['Pindah ke altimeter 1013.2 mb', 'CASR 91.121', 'Mulai 13.000 kaki', 'di sebelah barat bujur 135° timur. Di sebelah timurnya mulai 18.000 kaki.', 'Mulai 18.000 kaki', 'di mana pun.'],
+  ['Terbang VFR malam', 'CASR 91.152', 'Dilarang', 'kecuali diizinkan Director.', 'Boleh', 'dengan syarat cuaca malam.'],
+  ['VFR cruising level', 'CASR 91.159', 'Empat kuadran', 'dibagi menurut magnetic track.', 'Dua bagian', 'timur dan barat.'],
+  ['Laporan tertulis kecelakaan', 'CASR 830.6', 'Ke KNKT', 'dalam 24 jam.', 'Ke NTSB', ''],
 ];
 
 const TANYA_JAWAB = [
@@ -34,16 +34,19 @@ function cobaSatuSoal() {
   const soal = bank.get('AL-015') ?? [...bank.values()][0];
   const kotak = el('div', { class: 'coba' });
   let dipilih = null;
-  const gambar = (hasil, galat) => kotak.replaceChildren(
-    kartuPilihan(soal, {
-      dipilih, hasil, nama: 'coba',
-      onpilih: async (huruf) => {
-        dipilih = huruf;
-        try { gambar(await nilai(soal.id, huruf)); } catch (e) { gambar(null, pesanGalat(e)); }
-      },
-    }),
-    hasil ? kotakPembahasan(hasil)
-      : el('p', { class: 'tempat-bahasan', role: galat ? 'alert' : undefined }, galat ?? 'Pilih salah satu jawaban. Pembahasan dan pasalnya muncul di sini.'));
+  const gambar = (hasil, galat) => {
+    kotak.replaceChildren(
+      kartuPilihan(soal, {
+        dipilih, hasil, nama: 'coba',
+        onpilih: async (huruf) => {
+          dipilih = huruf;
+          try { gambar(await nilai(soal.id, huruf)); } catch (e) { gambar(null, pesanGalat(e)); }
+        },
+      }),
+      hasil ? kotakPembahasan(hasil)
+        : el('p', { class: 'tempat-bahasan', role: galat ? 'alert' : undefined }, galat ?? 'Pilih satu jawaban. Pembahasan dan pasalnya muncul di sini.'));
+    if (hasil) gerak(kotak.lastChild, { transform: 'translateX(32px)', opacity: 0 });
+  };
   gambar();
   return kotak;
 }
@@ -54,41 +57,41 @@ const foto = (nama, kecil, besar, ukuran, lain) => el('img', {
 
 export function beranda(isi) {
   const lanjut = sesiAktif();
+  const coba = el('section', { class: 'bagian abu' }, lebar(
+    el('h2', {}, 'Coba satu soal.'),
+    cobaSatuSoal()));
   isi.replaceChildren(
-    el('section', { class: 'depan' },
-      lebar(
-        el('h1', {}, 'Bank soal ujian teori pilot Indonesia'),
-        el('div', {},
-          el('p', {}, `${bank.size} soal ${demo() ? 'contoh ' : ''}dari sembilan subjek ujian DKPPU. Kunci jawabannya mengikuti CASR, dan tiap pembahasan menyebut pasal atau halaman sumbernya.`),
-          el('div', { class: 'aksi' },
-            lanjut ? tautan('Lanjutkan latihan', '#/kuis', 'tombol utama') : tautan('Mulai latihan', '#/bank', 'tombol utama')))),
-      foto('final', 1280, 2400, '100vw', { class: 'foto-depan', width: 2400, height: 1262, fetchpriority: 'high', alt: 'Runway terlihat lurus di depan dari kokpit Cessna 172 saat final approach' })),
+    el('section', { class: 'depan' }, lebar(
+      el('h1', {}, 'Latihan ujian teori pilot, sesuai CASR.'),
+      el('p', { class: 'pengantar' }, `${bank.size} soal ${demo() ? 'contoh ' : ''}dari sembilan subjek ujian DKPPU. Tiap jawaban dijelaskan, lengkap dengan pasal atau halaman sumbernya.`),
+      el('div', { class: 'aksi' },
+        lanjut ? tautan('Lanjutkan latihan', '#/kuis', 'tombol utama') : tautan('Mulai latihan', '#/bank', 'tombol utama'),
+        tombol('Coba satu soal', () => coba.scrollIntoView({ behavior: 'smooth' }))))),
+    foto('final', 1280, 2400, '100vw', { class: 'foto-depan', width: 2400, height: 1262, fetchpriority: 'high', alt: 'Runway terlihat lurus di depan dari kokpit Cessna 172 saat final approach' }),
     el('section', { class: 'bagian' }, lebar(
-      el('h2', {}, 'Coba satu soal Air Law'),
-      cobaSatuSoal())),
-    el('section', { class: 'beda' },
-      foto('pujungan', 900, 1500, '(min-width: 60rem) 50vw, 100vw', { width: 1500, height: 1190, loading: 'lazy', alt: 'Pesawat perintis di airstrip Long Pujungan, Kalimantan, dikelilingi warga' }),
-      el('div', { class: 'teks' },
-        el('h2', {}, 'Empat aturan yang sering tertukar dengan buku FAA'),
-        el('dl', {}, BEDA.map(([aturan, isiCasr, pasal, faa]) => el('div', {},
-          el('dt', {}, aturan),
-          el('dd', {}, `${isiCasr[0].toUpperCase()}${isiCasr.slice(1)} (${pasal}). `, el('span', {}, faa))))))),
+      el('h2', {}, 'Sembilan subjek, seperti di ujiannya.'),
+      el('p', { class: 'pengantar' }, `Tiap subjek berisi ${SOAL_UJIAN} soal dalam ${menitUntuk(SOAL_UJIAN)} menit, dengan batas lulus ${NILAI_LULUS}%. Mode simulasi memakai waktu per soal yang sama.`),
+      el('ul', { class: 'rak' }, subjekUntuk('PPL').map((s) => el('li', {}, el('a', { href: `#/bank/PPL/${s.kode}` },
+        lambang(s.kode), el('strong', {}, s.nama), el('small', {}, `${soalUntuk('PPL', s.kode).length} soal`))))))),
+    coba,
     el('section', { class: 'bagian' }, lebar(
-      el('h2', {}, 'Sembilan subjek ujian'),
-      el('p', { class: 'ukur' }, `Di ujian DKPPU, tiap subjek berisi ${SOAL_UJIAN} soal dalam ${menitUntuk(SOAL_UJIAN)} menit dengan batas lulus ${NILAI_LULUS}%. Mode simulasi memakai waktu per soal yang sama.`),
-      el('ul', { class: 'papan' }, subjekUntuk('PPL').map((s) => el('li', {}, el('a', { href: `#/bank/PPL/${s.kode}` },
-        rambu(s.kode), el('span', {}, el('strong', {}, s.nama), el('small', {}, `${soalUntuk('PPL', s.kode).length} soal`)))))))),
-    el('section', { class: 'pita-kuning' }, lebar(
-      el('div', {},
-        el('h2', {}, 'Holding pattern dan intercept'),
-        el('p', {}, config.holding
-          ? 'Latih entry, timing, dan intercept di simulator, dengan instrumen kokpit di samping peta.'
-          : 'Simulatornya sedang disiapkan. Materi tentang tiga cara entry, timing, dan koreksi angin sudah bisa dibaca.'),
-        tautan(config.holding ? 'Buka simulator' : 'Baca materi holding', '#/holding')),
-      gambarHolding())),
+      el('h2', {}, 'Terbang di sini, aturannya beda.'),
+      el('p', { class: 'pengantar' }, 'Banyak buku yang dipakai belajar ditulis untuk Amerika. Empat aturan ini paling sering tertukar.'),
+      foto('pujungan', 900, 1500, '(min-width: 80rem) 75rem, 100vw', { class: 'foto-lebar', width: 1500, height: 1190, loading: 'lazy', alt: 'Pesawat perintis di airstrip Long Pujungan, Kalimantan, dikelilingi warga' }),
+      el('table', { class: 'banding' },
+        el('thead', {}, el('tr', {}, ['Aturan', 'Indonesia', 'Amerika'].map((x) => el('th', { scope: 'col' }, x)))),
+        el('tbody', {}, BEDA.map(([aturan, pasal, id, idKet, us, usKet]) => el('tr', {},
+          el('th', { scope: 'row' }, aturan, el('small', {}, pasal)),
+          el('td', {}, el('strong', {}, id), idKet),
+          el('td', {}, el('strong', {}, us), usKet))))))),
+    el('section', { class: 'bagian malam' }, lebar(
+      el('h2', {}, 'Tiga cara masuk holding.'),
+      el('p', { class: 'pengantar' }, 'Pilih salah satu, lalu lihat jalur pesawatnya.'),
+      entryHolding(),
+      tautan(config.holding ? 'Buka simulator' : 'Baca materi holding', '#/holding'))),
     el('section', { class: 'bagian' }, el('div', { class: 'lebar tanya' },
-      el('h2', {}, 'Tentang soal di situs ini'),
-      el('div', { class: 'tanya-jawab' }, TANYA_JAWAB.map(([t, j]) => el('details', {}, el('summary', {}, t, ikon('bawah')), el('p', {}, j)))))));
+      el('h2', {}, 'Tentang soal di sini.'),
+      el('div', { class: 'tanya-jawab' }, TANYA_JAWAB.map(([q, j]) => el('details', {}, el('summary', {}, q, ikon('bawah')), el('p', {}, j)))))));
 }
 
 // ---------- Bank soal ----------
@@ -103,7 +106,7 @@ function hasilCari(kata) {
     el('div', { class: 'judul-baris' },
       el('p', { role: 'status' }, `${cocok.length} soal ditemukan`),
       tombol('Latih semua hasil', () => mulai({ mode: 'latihan', judul: `Pencarian: ${kata}`, ids: cocok.map((s) => s.id) }), 'utama')),
-    el('ul', { class: 'daftar-cari' }, cocok.slice(0, 30).map((s) => el('li', {},
+    el('ul', { class: 'grup daftar-cari' }, cocok.slice(0, 30).map((s) => el('li', {},
       el('button', { type: 'button', onclick: () => mulai({ mode: 'latihan', judul: `Soal ${s.id}`, ids: [s.id] }) },
         el('small', {}, `${s.id}, ${namaSubjek(s.subjek)}`), el('span', { lang: 'en' }, s.pertanyaan))))),
     cocok.length > 30 && el('p', { class: 'kecil' }, 'Menampilkan 30 soal pertama.'));
@@ -113,33 +116,30 @@ export function halamanBank(isi, [lisensi = 'PPL', subjek]) {
   if (!LISENSI.some((l) => l.kode === lisensi)) return tidakAda(isi);
   if (subjek) return halamanSubjek(isi, lisensi, subjek);
 
-  const daftar = el('ul', { class: 'daftar-bank' }, subjekUntuk(lisensi).map((s) => {
-    const milik = soalUntuk(lisensi, s.kode);
-    const r = simpan.ringkas(milik);
-    const tujuan = `#/bank/${lisensi}/${s.kode}`;
-    return el('li', { class: r.total ? '' : 'segera' },
-      rambu(s.kode),
-      el('div', {}, el('h2', {}, r.total ? el('a', { href: tujuan }, s.nama) : s.nama), el('p', { class: 'kecil' }, s.isi)),
-      r.total ? el('div', { class: 'capaian' },
-        el('p', { class: 'kecil' }, r.dikerjakan ? `${r.dikerjakan} dari ${r.total}, ${persen(r.benar, r.dikerjakan)}% benar` : `${r.total} soal`),
-        r.dikerjakan > 0 && batang(r.dikerjakan, r.total, `${r.dikerjakan} dari ${r.total} soal sudah dikerjakan`))
-        : el('p', { class: 'capaian kecil' }, 'Sedang disiapkan'),
-      r.total > 0 && el('div', { class: 'aksi' }, tautan('Latihan', tujuan)));
+  const daftar = el('ul', { class: 'grup daftar-bank' }, subjekUntuk(lisensi).map((s) => {
+    const r = simpan.ringkas(soalUntuk(lisensi, s.kode));
+    const isiBaris = [
+      lambang(s.kode),
+      el('span', { class: 'nama' }, el('strong', {}, s.nama), el('small', {}, s.isi)),
+      el('span', { class: 'capaian' }, !r.total ? 'Sedang disiapkan'
+        : r.dikerjakan ? `${r.dikerjakan} dari ${r.total}, ${persen(r.benar, r.dikerjakan)}% benar` : `${r.total} soal`),
+      r.total > 0 && cincin(r.dikerjakan, r.total),
+      r.total > 0 && ikon('kanan')];
+    return el('li', {}, r.total ? el('a', { class: 'baris', href: `#/bank/${lisensi}/${s.kode}` }, isiBaris) : el('div', { class: 'baris segera' }, isiBaris));
   }));
   const area = el('div', {}, daftar);
 
   isi.replaceChildren(halaman('Bank soal',
-    el('p', { class: 'ukur' }, demo()
+    el('p', { class: 'pengantar' }, demo()
       ? 'Versi demo ini berisi sebagian kecil soal sebagai contoh. Semuanya bisa dikerjakan tanpa daftar.'
       : 'Ini bank soal lengkap di laptopmu. Yang online hanya sebagian sebagai contoh.'),
     el('div', { class: 'saring-atas' },
-      el('nav', { class: 'tab', 'aria-label': 'Lisensi' }, LISENSI.map((l) => el('a', {
+      el('nav', { class: 'segmen', 'aria-label': 'Lisensi', style: `--n:${LISENSI.length};--i:${LISENSI.findIndex((l) => l.kode === lisensi)}` }, LISENSI.map((l) => el('a', {
         href: `#/bank/${l.kode}`, 'aria-current': l.kode === lisensi ? 'page' : undefined, title: l.nama,
       }, l.kode))),
       el('div', { class: 'cari' },
-        el('label', { for: 'cari' }, 'Cari di semua soal'),
         el('input', {
-          id: 'cari', type: 'search', placeholder: 'altimeter, stall, VOR', autocomplete: 'off', enterkeyhint: 'search',
+          id: 'cari', type: 'search', 'aria-label': 'Cari di semua soal', placeholder: 'Cari soal, misalnya altimeter', autocomplete: 'off', enterkeyhint: 'search',
           oninput: (e) => {
             const kata = e.target.value.trim().toLowerCase();
             area.replaceChildren(kata.length < 2 ? daftar : hasilCari(kata));
@@ -177,34 +177,35 @@ function halamanSubjek(isi, lisensi, kode) {
     info.textContent = ada ? `${n} soal siap. Simulasinya ${menitUntuk(n)} menit.` : 'Tidak ada soal yang cocok. Ubah topik atau saringannya.';
     btnLatihan.disabled = btnSimulasi.disabled = !ada;
   };
-  const radio = (nama, nilaiAwal, daftar) => el('div', { class: 'pil-pil' }, daftar.map(([nilaiOpsi, teks]) => {
-    const input = el('input', { type: 'radio', name: nama, value: nilaiOpsi, onchange: () => { pilih[nama] = nilaiOpsi; perbarui(); } });
-    input.checked = nilaiOpsi === nilaiAwal;
-    return el('label', { class: 'pil' }, input, el('span', {}, teks));
-  }));
   const jumlah = ['10', '20', '40'].filter((n) => Number(n) < semua.length);
 
   isi.replaceChildren(
     el('div', { class: 'lebar halaman atas' },
-      tautan('Kembali ke bank soal', `#/bank/${lisensi}`, 'balik'),
+      el('a', { class: 'balik', href: `#/bank/${lisensi}` }, ikon('kanan'), 'Bank soal'),
       el('h1', {}, namaSubjek(kode)),
-      el('p', { class: 'ukur' }, `${semua.length} soal untuk ${lisensi}. ${SUBJEK.find((s) => s.kode === kode).isi}.`)),
+      el('p', { class: 'pengantar' }, `${semua.length} soal untuk ${lisensi}. ${SUBJEK.find((s) => s.kode === kode).isi}.`)),
     el('div', { class: 'lebar atur' },
       el('fieldset', {}, el('legend', {}, 'Topik'),
-        el('div', { class: 'topik-topik' }, topik.map((t) => {
-          const milik = semua.filter((s) => s.topik === t);
-          const r = simpan.ringkas(milik);
+        el('div', { class: 'grup' }, topik.map((t) => {
+          const r = simpan.ringkas(semua.filter((s) => s.topik === t));
           const input = el('input', { type: 'checkbox', onchange: (e) => { pilih.topik[e.target.checked ? 'add' : 'delete'](t); perbarui(); } });
           input.checked = true;
-          return el('label', { class: 'topik' }, input, el('span', {}, t),
-            el('small', {}, r.dikerjakan ? `${r.dikerjakan} dari ${r.total}` : `${r.total} soal`));
+          return el('label', { class: 'baris' }, input, el('span', { class: 'nama' }, t),
+            el('span', { class: 'capaian' }, r.dikerjakan ? `${r.dikerjakan} dari ${r.total}` : `${r.total} soal`));
         }))),
       el('div', { class: 'panel' },
-        el('fieldset', {}, el('legend', {}, 'Tampilkan'), radio('saring', 'semua', Object.entries(SARING).map(([k, [t]]) => [k, t]))),
-        jumlah.length > 0 && el('fieldset', {}, el('legend', {}, 'Jumlah soal'), radio('jumlah', 'semua', [...jumlah.map((n) => [n, n]), ['semua', 'Semua']])),
-        info,
-        el('div', { class: 'aksi' }, btnLatihan, btnSimulasi),
-        el('p', { class: 'kecil' }, `Latihan menampilkan pembahasan setelah tiap soal. Simulasi memakai batas waktu, dan nilainya muncul di akhir.`))));
+        el('fieldset', {}, el('legend', {}, 'Tampilkan'),
+          el('div', { class: 'grup' }, Object.entries(SARING).map(([k, [t, uji]]) => {
+            const input = el('input', { type: 'radio', name: 'saring', value: k, onchange: () => { pilih.saring = k; perbarui(); } });
+            input.checked = k === 'semua';
+            return el('label', { class: 'baris' }, input, el('span', { class: 'nama' }, t), el('span', { class: 'capaian' }, String(semua.filter(uji).length)));
+          }))),
+        jumlah.length > 0 && el('fieldset', {}, el('legend', {}, 'Jumlah soal'),
+          segmen('jumlah', 'Jumlah soal', [...jumlah.map((n) => [n, n]), ['semua', 'Semua']], 'semua', (n) => { pilih.jumlah = n; perbarui(); })),
+        el('div', { class: 'mulai' },
+          info,
+          el('div', { class: 'aksi' }, btnLatihan, btnSimulasi),
+          el('p', { class: 'kecil' }, 'Latihan menampilkan pembahasan setelah tiap soal. Simulasi memakai batas waktu, dan nilainya muncul di akhir.')))));
   perbarui();
 }
 
@@ -216,7 +217,7 @@ export function halamanStatistik(isi) {
   const ujian = simpan.daftarUjian();
   if (!simpan.adaProgres() && !simpan.semuaTanda().length) {
     isi.replaceChildren(halaman('Statistik',
-      el('p', { class: 'ukur' }, 'Belum ada yang bisa ditampilkan. Kerjakan beberapa soal dulu, lalu lihat subjek mana yang perlu diulang.'),
+      el('p', { class: 'pengantar' }, 'Belum ada yang bisa ditampilkan. Kerjakan beberapa soal dulu, lalu lihat subjek mana yang perlu diulang.'),
       tautan('Buka bank soal', '#/bank', 'tombol utama')));
     return;
   }
@@ -227,13 +228,13 @@ export function halamanStatistik(isi) {
 
   isi.replaceChildren(
     halaman('Statistik',
-      el('p', { class: 'ukur' }, `${r.dikerjakan} dari ${r.total} soal sudah dikerjakan${r.dikerjakan ? `, dan ${persen(r.benar, r.dikerjakan)}% terakhir dijawab benar` : ''}.`),
+      el('p', { class: 'pengantar' }, `${r.dikerjakan} dari ${r.total} soal sudah dikerjakan${r.dikerjakan ? `, dan ${persen(r.benar, r.dikerjakan)}% terakhir dijawab benar` : ''}.`),
       el('div', { class: 'aksi' },
         salah.length > 0 && tombol(`Ulangi ${salah.length} soal yang salah`, () => mulai({ mode: 'latihan', judul: 'Ulang: soal yang salah', ids: salah }), 'utama'),
         tanda.length > 0 && tombol(`Latih ${tanda.length} soal bertanda`, () => mulai({ mode: 'latihan', judul: 'Soal bertanda', ids: tanda }))),
       el('section', {}, el('h2', {}, 'Ketepatan per subjek'),
         terlemah && persen(terlemah.benar, terlemah.dikerjakan) < 100 && el('p', {}, `Yang paling perlu diulang: ${terlemah.nama}.`),
-        el('table', { class: 'tabel-statistik' },
+        el('table', { class: 'grup tabel-statistik' },
           el('thead', {}, el('tr', {}, ['Subjek', 'Ketepatan', 'Dikerjakan'].map((t, i) => el('th', { scope: 'col', class: i === 2 && 'angka-kanan' }, t)))),
           el('tbody', {}, baris.map((b) => el('tr', {},
             el('th', { scope: 'row' }, b.nama),
@@ -242,7 +243,7 @@ export function halamanStatistik(isi) {
               el('span', {}, b.dikerjakan ? `${persen(b.benar, b.dikerjakan)}%` : 'Belum ada'))),
             el('td', { class: 'angka-kanan' }, `${b.dikerjakan} dari ${b.total}`)))))),
       el('section', {}, el('h2', {}, 'Riwayat simulasi'),
-        ujian.length ? el('ul', { class: 'riwayat' }, ujian.map((u) => {
+        ujian.length ? el('ul', { class: 'grup riwayat' }, ujian.map((u) => {
           const lulus = u.benar * 100 >= NILAI_LULUS * u.total;
           return el('li', {},
             el('span', { class: `tanda ${lulus ? 'benar' : 'salah'}` }, ikon(lulus ? 'benar' : 'salah')),
@@ -279,10 +280,10 @@ export function halamanHarga(isi) {
     ['Simulator holding dan intercept', false, true],
   ];
   isi.replaceChildren(halaman('Harga',
-    el('p', { class: 'ukur' }, 'Selama demo, semua yang ada di situs ini gratis. Harga di bawah masih contoh dan pembayaran belum dibuka.'),
+    el('p', { class: 'pengantar' }, 'Selama demo, semua yang ada di situs ini gratis. Harga di bawah masih contoh dan pembayaran belum dibuka.'),
     el('section', {},
       el('h2', {}, 'Langganan bank soal lengkap'),
-      el('table', { class: 'tabel-harga' },
+      el('table', { class: 'grup tabel-harga' },
         el('thead', {}, el('tr', {}, el('th', { scope: 'col' }, 'Lama'), el('th', { scope: 'col', class: 'angka-kanan' }, 'Harga'))),
         el('tbody', {}, PAKET.map((p) => el('tr', {},
           el('th', { scope: 'row' }, `${p.bulan} bulan`, el('small', {}, p.cocok)),
@@ -290,7 +291,7 @@ export function halamanHarga(isi) {
       el('p', { class: 'ukur' }, 'Rencananya dibayar sekali di depan dan tidak diperpanjang otomatis.')),
     el('section', {},
       el('h2', {}, 'Yang gratis dan yang berlangganan'),
-      el('table', { class: 'tabel-fitur' },
+      el('table', { class: 'grup tabel-fitur' },
         el('thead', {}, el('tr', {}, ['Fitur', 'Gratis', 'Langganan'].map((t) => el('th', { scope: 'col' }, t)))),
         el('tbody', {}, FITUR.map(([nama, ...ada]) => el('tr', {}, el('th', { scope: 'row' }, nama),
           ada.map((a) => el('td', { class: a ? '' : 'tidak' }, a && ikon('benar'), a ? 'Ada' : 'Tidak'))))))),
@@ -301,18 +302,11 @@ export function halamanHarga(isi) {
 
 export function halamanHolding(isi) {
   isi.replaceChildren(halaman('Holding pattern',
-    el('p', { class: 'ukur' }, config.holding
+    el('p', { class: 'pengantar' }, config.holding
       ? 'Buka simulatornya, atau baca dulu dasar-dasarnya di bawah.'
       : 'Simulator holding dan intercept sedang disiapkan. Ini dasar yang perlu dikuasai sebelum memakainya.'),
     config.holding && tautan('Buka simulator', 'holding/index.html', 'tombol utama'),
-    el('div', { class: 'dua' },
-      gambarHolding(),
-      el('div', {},
-        el('dl', { class: 'entry' },
-          el('div', {}, el('dt', {}, 'Direct'), el('dd', {}, 'Terbang langsung ke fix, lalu belok kanan ke outbound.')),
-          el('div', {}, el('dt', {}, 'Teardrop'), el('dd', {}, 'Lewati fix, belok ke heading 30° dari outbound ke arah sisi holding selama 1 menit, lalu belok kanan untuk intercept inbound.')),
-          el('div', {}, el('dt', {}, 'Parallel'), el('dd', {}, 'Lewati fix, terbang sejajar inbound course ke arah outbound selama 1 menit, lalu belok ke arah sisi holding lebih dari 180° untuk kembali ke fix atau intercept inbound.'))),
-        el('p', { class: 'kecil', style: 'margin-top:1rem' }, 'Gambarnya holding standar dengan inbound course 360°. Nama entry ditulis di arah datangnya pesawat ke fix. Garis miringnya bersudut 70° terhadap inbound course.'))),
+    entryHolding(),
     el('section', {}, el('h2', {}, 'Timing dan koreksi angin'),
       el('ul', { class: 'poin' },
         el('li', {}, 'Holding standar berbelok ke kanan. Holding non-standar berbelok ke kiri.'),
@@ -336,7 +330,7 @@ export async function halamanReview(isi) {
     return;
   }
   const saring = { subjek: 'AL', status: 'draft' };
-  const daftar = el('ol', { class: 'daftar-review' });
+  const daftar = el('ol', { class: 'grup daftar-review' });
   const jumlah = el('p', { role: 'status' });
   const setuju = () => semua.filter((s) => s.status === 'published').length;
 
@@ -373,7 +367,7 @@ export async function halamanReview(isi) {
     opsi.map(([v, t]) => el('option', { value: v }, t))));
   isi.replaceChildren(
     halaman('Review soal',
-      el('p', { class: 'ukur' }, 'Halaman ini hanya ada di laptopmu. Soal yang kamu setujui tidak lagi berlabel draft.'), jumlah,
+      el('p', { class: 'pengantar' }, 'Halaman ini hanya ada di laptopmu. Soal yang kamu setujui tidak lagi berlabel draft.'), jumlah,
       el('div', { class: 'saring-review' },
         pilihan('subjek', 'Subjek', SUBJEK.map((s) => [s.kode, s.nama])),
         pilihan('status', 'Status', [...Object.entries(STATUS), ['semua', 'Semua status']])),
@@ -383,6 +377,6 @@ export async function halamanReview(isi) {
 
 export function tidakAda(isi) {
   isi.replaceChildren(halaman('Halaman ini tidak ada',
-    el('p', { class: 'ukur' }, 'Alamatnya mungkin salah ketik, atau soalnya belum tersedia di versi demo.'),
+    el('p', { class: 'pengantar' }, 'Alamatnya mungkin salah ketik, atau soalnya belum tersedia di versi demo.'),
     tautan('Kembali ke beranda', '#/', 'tombol utama')));
 }

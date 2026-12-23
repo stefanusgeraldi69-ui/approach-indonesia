@@ -1,4 +1,4 @@
-# Approach Indonesia
+# Penerbang.id
 
 Situs latihan soal ujian teori pilot Indonesia berdasarkan CASR, dengan pembahasan berbahasa Indonesia. Versi demo:
 https://stefanusgeraldi69-ui.github.io/approach-indonesia/

@@ -5,20 +5,22 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <!-- Hapus baris berikut saat situs siap muncul di Google. -->
   <meta name="robots" content="noindex">
-  <meta name="theme-color" content="#ffffff">
+  <meta name="theme-color" content="#000000">
   <meta name="description" content="Bank soal ujian teori pilot Indonesia berdasarkan CASR, dengan pembahasan berbahasa Indonesia.">
-  <title>Approach Indonesia</title>
+  <title>Penerbang.id</title>
   <link rel="icon" href="ikon.svg" type="image/svg+xml">
-  <!-- Overpass: turunan huruf rambu jalan. Tanpa internet, halaman memakai font bawaan. -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400..900&display=swap">
+  <script>
+    // Tema dipasang sebelum halaman digambar, supaya tidak berkedip. Gelap kalau belum pernah dipilih.
+    let tema = 'gelap';
+    try { tema = localStorage.getItem('penerbang-tema') ?? tema; } catch { /* penyimpanan diblokir */ }
+    document.documentElement.dataset.tema = tema;
+  </script>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <header class="kepala">
     <div class="lebar">
-      <a class="merek" href="#/"><span class="rambu" aria-hidden="true">A</span>Approach Indonesia</a>
+      <a class="merek" href="#/"><img src="logo.svg" alt="Penerbang.id" width="127" height="26"></a>
       <button type="button" class="tombol-menu" id="tombol-menu" aria-expanded="false" aria-controls="menu">Menu</button>
       <nav id="menu" aria-label="Menu utama">
         <a href="#/bank">Bank soal</a>
@@ -26,6 +28,10 @@
         <a href="#/statistik">Statistik</a>
         <a href="#/harga">Harga</a>
       </nav>
+      <button type="button" class="tombol-tema" id="tombol-tema">
+        <svg class="bulan" viewBox="0 0 20 20" aria-hidden="true"><path d="M16.5 12.2A7 7 0 0 1 7.800 3.500a7 7 0 1 0 8.700 8.700z"/></svg>
+        <svg class="matahari" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 6.5a3.5 3.5 0 1 0 0 7 3.500 3.500 0 0 0 0-7zM10 2v1.500M10 16.500V18M2 10h1.500M16.500 10H18M4.300 4.300l1.100 1.100M14.600 14.600l1.100 1.100M4.300 15.700l1.100-1.100M14.600 5.400l1.100-1.100"/></svg>
+      </button>
     </div>
   </header>
   <main id="isi" tabindex="-1">
@@ -34,7 +40,7 @@
   </main>
   <footer class="kaki">
     <div class="lebar">
-      <p>Approach Indonesia adalah materi persiapan dan latihan soal. Situs ini bukan training resmi dan tidak berafiliasi dengan DKPPU. Cek regulasi terbaru sebelum terbang.</p>
+      <p>Penerbang.id adalah materi persiapan dan latihan soal. Situs ini bukan training resmi dan tidak berafiliasi dengan DKPPU. Cek regulasi terbaru sebelum terbang.</p>
       <p>Foto: <a href="https://commons.wikimedia.org/wiki/File:Runway_21L_at_Prescott_Regional_Airport%E2%80%93Ernest_A._Love_Field.jpg">Quintin Soloviev</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, dan <a href="https://commons.wikimedia.org/wiki/File:Long_Pujungan_Airstrip.jpg">AndreCruzPinto</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Keduanya dipotong.</p>
     </div>
   </footer>

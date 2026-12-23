@@ -112,12 +112,12 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   const server = buatServer();
   server.on('error', (e) => {
     console.error(e.code === 'EADDRINUSE'
-      ? `Port ${port} sudah dipakai. Kemungkinan Approach Indonesia sudah jalan, buka http://localhost:${port}`
+      ? `Port ${port} sudah dipakai. Kemungkinan Penerbang.id sudah jalan, buka http://localhost:${port}`
       : e);
     process.exit(1);
   });
   server.listen(port, '0.0.0.0', () => {
-    console.log('\nApproach Indonesia sudah jalan.\n');
+    console.log('\nPenerbang.id sudah jalan.\n');
     console.log(`  Di komputer ini       : http://localhost:${port}`);
     for (const alamat of Object.values(networkInterfaces()).flat()) {
       if (alamat.family === 'IPv4' && !alamat.internal) {
