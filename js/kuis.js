@@ -1,7 +1,7 @@
 // Latihan dan simulasi.
 import { acak, el, ikon, paragraf, persen, pesanGalat, tanya, tautan, tombol } from './alat.js';
 import { DETIK_PER_SOAL, NILAI_LULUS, bank, namaSubjek, nilai, nilaiSemua } from './data.js';
-import { gambarProfil, ulangPesawat } from './gambar.js';
+import { garisTengah } from './gambar.js';
 import * as simpan from './simpan.js';
 
 const LAPOR = 'https://github.com/stefanusgeraldi69-ui/approach-indonesia/issues/new';
@@ -28,7 +28,7 @@ export function kartuPilihan(soal, { dipilih, hasil, onpilih, nama = 'jawaban' }
       input.checked = dipilih === huruf;
       return el('label', { class: ['opsi', hasil && 'terkunci', kunci && 'kunci', keliru && 'keliru'].filter(Boolean).join(' ') },
         input,
-        el('span', { class: 'huruf' }, kunci ? ikon('benar') : keliru ? ikon('salah') : huruf),
+        el('span', { class: 'rambu' }, kunci ? ikon('benar') : keliru ? ikon('salah') : huruf),
         el('span', { class: 'isi-opsi' }, el('span', { lang: 'en' }, teks),
           kunci && el('small', {}, dipilih === huruf ? 'Jawabanmu benar' : 'Jawaban yang benar'),
           keliru && el('small', {}, 'Jawabanmu')));
@@ -51,7 +51,6 @@ export async function mulai({ mode, judul, ids }) {
     sesi.ids = acak(ids);
     sesi.batas = Date.now() + ids.length * DETIK_PER_SOAL * 1000;
   }
-  ulangPesawat();
   simpan.simpanSesi(sesi);
   if (location.hash === '#/kuis') window.dispatchEvent(new HashChangeEvent('hashchange'));
   else location.hash = '#/kuis';
@@ -63,7 +62,7 @@ export function halamanKuis(wadah) {
   if (!sesi || !sesi.ids.every((id) => bank.has(id))) {
     isi.replaceChildren(el('div', { class: 'lebar halaman' },
       el('h1', {}, 'Belum ada latihan'),
-      el('p', { class: 'pengantar' }, 'Pilih subjek dulu di bank soal, lalu mulai latihan atau simulasi.'),
+      el('p', { class: 'ukur' }, 'Pilih subjek dulu di bank soal, lalu mulai latihan atau simulasi.'),
       tautan('Buka bank soal', '#/bank', 'tombol utama')));
     return;
   }
@@ -74,7 +73,6 @@ export function halamanKuis(wadah) {
 
 export function tinggalkanKuis() {
   clearInterval(detak);
-  document.getElementById('waktu').hidden = true;
 }
 
 // ---------- Halaman soal ----------
@@ -146,13 +144,17 @@ function halamanSoal() {
     el('p', { class: 'pintasan' }, 'Pintasan: tekan A, B, C, atau D untuk memilih, lalu Enter untuk lanjut.'),
     el('p', {}, id, soal.status === 'published' ? '' : '. Soal ini masih draft dan belum direview instruktur.')));
 
+  const sisa = sesi.ids.length - sesi.ke - 1;
   isi.replaceChildren(
-    el('div', { class: 'pita malam' }, el('div', { class: 'lebar' },
-      gambarProfil(sesi),
-      el('div', { class: 'posisi' },
+    el('div', { class: 'landasan' }, el('div', { class: 'lebar' },
+      el('span', { class: 'rambu sisa', title: `${sisa} soal lagi setelah ini`, 'aria-hidden': 'true' }, String(sisa)),
+      el('div', {},
         el('h1', {}, `Soal ${sesi.ke + 1} dari ${sesi.ids.length}`),
-        el('p', {}, sim ? sesi.judul : `${namaSubjek(soal.subjek)}: ${soal.topik}`)))),
+        el('p', {}, sim ? sesi.judul : `${namaSubjek(soal.subjek)}, ${soal.topik}`)),
+      garisTengah(sesi),
+      sim && el('p', { class: 'waktu', id: 'waktu', role: 'timer' }))),
     form);
+  if (sim) tulisWaktu();
   window.scrollTo(0, 0);
 }
 
@@ -220,17 +222,15 @@ function halamanHasil() {
   const sim = simulasi();
 
   isi.replaceChildren(
-    el('section', { class: 'hasil malam' }, el('div', { class: 'lebar' },
+    el('div', { class: 'lebar halaman' },
       el('h1', {}, sim ? (lulus ? 'Lulus simulasi' : 'Belum lulus simulasi') : 'Latihan selesai'),
-      el('div', { class: 'ringkas-hasil' },
-        el('p', { class: 'nilai' }, `${benar} dari ${total} benar (${persen(benar, total)}%)`),
-        el('p', {}, sesi.judul),
-        sesi.waktuHabis && el('p', {}, 'Waktunya habis. Soal yang belum dijawab dihitung salah.'),
-        sim && el('p', {}, `Batas lulusnya ${NILAI_LULUS}%, yaitu ${Math.ceil((NILAI_LULUS * total) / 100)} jawaban benar.`)),
-      gambarProfil(sesi, false),
+      el('p', { class: 'skor' }, `${benar} dari ${total} benar, ${persen(benar, total)}%`),
+      el('p', { class: 'redup' }, sesi.judul, sim && `. Batas lulusnya ${NILAI_LULUS}%, yaitu ${Math.ceil((NILAI_LULUS * total) / 100)} jawaban benar.`),
+      sesi.waktuHabis && el('p', {}, 'Waktunya habis. Soal yang belum dijawab dihitung salah.'),
+      garisTengah(sesi, 'strip-hasil'),
       el('div', { class: 'aksi' },
         salah.length > 0 && tombol(`Ulangi ${salah.length} soal yang salah`, () => mulai({ mode: 'latihan', judul: `Ulang: ${sesi.judul.replace(/^Ulang: /, '')}`, ids: salah }), 'utama'),
-        tautan('Pilih latihan lain', '#/bank')))),
+        tautan('Pilih latihan lain', '#/bank'))),
     el('div', { class: 'lebar' }, el('ol', { class: 'daftar-hasil' }, sesi.ids.map((id, i) => {
       const h = sesi.hasil[id];
       const soal = bank.get(id);
@@ -251,22 +251,26 @@ function halamanHasil() {
 
 // ---------- Waktu simulasi ----------
 
+const sisaDetik = () => Math.max(0, Math.ceil((sesi.batas - Date.now()) / 1000));
+
+function tulisWaktu() {
+  const e = document.getElementById('waktu');
+  if (!e) return;
+  const sisa = sisaDetik();
+  e.textContent = `${Math.floor(sisa / 60)}:${String(sisa % 60).padStart(2, '0')}`;
+  e.classList.toggle('mepet', sisa <= 300);
+}
+
 function jalankanWaktu() {
   clearInterval(detak);
-  const elWaktu = document.getElementById('waktu');
-  const perbarui = () => {
-    const sisa = Math.max(0, Math.ceil((sesi.batas - Date.now()) / 1000));
-    elWaktu.textContent = `${Math.floor(sisa / 60)}:${String(sisa % 60).padStart(2, '0')}`;
-    elWaktu.classList.toggle('mepet', sisa <= 300);
-    elWaktu.hidden = false;
+  detak = setInterval(() => {
+    tulisWaktu();
     // Kalau datanya gagal diambil, interval ini mencoba lagi sampai nilainya keluar.
-    if (sisa === 0) {
+    if (sisaDetik() === 0) {
       document.querySelector('dialog[open]')?.close();
       setTimeout(() => { if (!sesi.selesai) akhiri(true); });
     }
-  };
-  detak = setInterval(perbarui, 1000);
-  perbarui();
+  }, 1000);
 }
 
 // ---------- Pintasan keyboard ----------

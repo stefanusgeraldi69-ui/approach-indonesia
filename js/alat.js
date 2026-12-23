@@ -23,13 +23,13 @@ const GAMBAR_IKON = {
   benar: 'M3 8.5 6.5 12 13 4.5',
   salah: 'M4 4 12 12 M12 4 4 12',
   tandai: 'M4 2.5h8v11L8 10.5l-4 3z',
-  menu: 'M2.5 4.5h11 M2.5 8h11 M2.5 11.5h11',
+  bawah: 'M3 5.5 8 10.5l5-5',
 };
 
 export const ikon = (nama, isi = false) => svg('svg', {
   viewBox: '0 0 16 16', class: 'ikon', fill: isi ? 'currentColor' : 'none', stroke: 'currentColor',
-  'stroke-width': nama === 'benar' || nama === 'salah' ? 2.5 : 1.6,
-  'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true',
+  'stroke-width': nama === 'tandai' ? 1.6 : 2.4,
+  'stroke-linecap': 'square', 'stroke-linejoin': 'miter', 'aria-hidden': 'true',
 }, svg('path', { d: GAMBAR_IKON[nama] }));
 
 export const tombol = (teks, aksi, kelas = '', lain = {}) =>
