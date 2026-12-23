@@ -1,1 +1,44 @@
-<!DOCTYPE html><html lang="id"><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width"><title>Approach Indonesia</title><body style="font-family:system-ui;background:#0e1b4d;color:#fff;padding:3rem"><h1>Approach Indonesia</h1><p>Situsnya sedang disiapkan.</p>
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <!-- Hapus baris berikut saat situs siap muncul di Google. -->
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#0e1b4d">
+  <meta name="description" content="Latihan soal ujian teori pilot Indonesia berdasarkan CASR, dengan pembahasan berbahasa Indonesia.">
+  <title>Approach Indonesia</title>
+  <link rel="icon" href="ikon.svg" type="image/svg+xml">
+  <!-- B612: font yang dirancang untuk layar kokpit. Tanpa internet, halaman memakai font bawaan. -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=B612:wght@400;700&display=swap">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="kepala">
+    <div class="lebar">
+      <a class="merek" href="#/">Approach Indonesia</a>
+      <p class="waktu" id="waktu" role="timer" hidden></p>
+      <button type="button" class="tombol-menu" id="tombol-menu" aria-expanded="false" aria-controls="menu">Menu</button>
+      <nav id="menu" aria-label="Menu utama">
+        <a href="#/bank">Bank soal</a>
+        <a href="#/holding">Holding</a>
+        <a href="#/statistik">Statistik</a>
+        <a href="#/harga">Harga</a>
+      </nav>
+    </div>
+  </header>
+  <main id="isi" tabindex="-1">
+    <p class="lebar halaman">Memuat soal…</p>
+    <noscript><p class="lebar">Aktifkan JavaScript di browser untuk memakai situs ini.</p></noscript>
+  </main>
+  <footer class="kaki">
+    <div class="lebar">
+      <p><strong>Approach Indonesia</strong>, versi demo.</p>
+      <p>Materi persiapan dan latihan soal, bukan training resmi, dan tidak berafiliasi dengan DKPPU. Selalu cek regulasi terbaru sebelum terbang.</p>
+    </div>
+  </footer>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
