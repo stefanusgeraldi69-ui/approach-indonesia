@@ -28,6 +28,10 @@ const LAMBANG = {
     'M14 13V4.5 M10.3 8.2L14 4.5l3.7 3.7'],
   RT: ['M6 18v-2.5a10 10 0 0 1 20 0V18 M6 17.5h3.5v7H6z M22.5 17.5H26v7h-3.5z',
     'M24.5 24.5c0 2.5-1.5 3.5-4 3.5h-2.5 M14.5 28h3.5'],
+  TK: ['M16 4a12 12 0 1 0 0 24 12 12 0 0 0 0-24z M16 1.5v7 M16 23.5v7 M1.5 16h7 M23.5 16h7', 'M16 14.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z'],
+  TO: ['M16 4a12 12 0 1 0 0 24 12 12 0 0 0 0-24z M5 21l22-10', 'M9.5 16.5h4l2.5 2.5 2.5-2.5h4'],
+  TM: ['M4 7h24v18H4z', 'M9.5 13l1.5-1v8 M14.5 13.2c.6-1.5 3.4-1.500 3.4.5 0 1.8-3.4 3.4-3.4 6.3H18 M21.500 12h3l-1.7 3c2.7.3 2.2 5-1.3 4.700'],
+  TG: ['M4 4h15v15H4z M23.500 13H28v15H13v-4.500', 'M8 11.500h7 M11.500 8v7'],
 };
 
 export const lambang = (kode) => svg('svg', { viewBox: '-5.5 -5.5 43 43', class: `lambang lambang-${kode}`, 'aria-hidden': 'true' },
@@ -40,7 +44,7 @@ export const cincin = (bagian, total) => svg('svg', { viewBox: '0 0 24 24', clas
 // Holding standar (belok kanan), inbound course 360°. Fix di (190,150), utara di atas.
 // Garis putus-putus membagi tiga sektor entry, dan yang miring bersudut 70° terhadap inbound course.
 // Tiap jalur: datang ke fix, manuver entry, lalu kembali ke fix lewat inbound.
-const ENTRY = {
+export const ENTRY = {
   direct: ['Direct', 'Datang dari selatan. Terbang langsung ke fix, lalu belok kanan ke outbound.',
     'M120 282 L190 150 A42.5 42.5 0 0 1 270 170 L270 290 A40 40 0 0 1 190 290 L190 150'],
   teardrop: ['Teardrop', 'Datang dari barat laut. Lewati fix, belok ke heading 30° dari outbound ke arah sisi holding selama 1 menit, lalu belok kanan untuk intercept inbound.',

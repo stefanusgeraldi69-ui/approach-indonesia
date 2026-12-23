@@ -23,17 +23,23 @@
       <a class="merek" href="#/"><img src="logo.svg" alt="Penerbang.id" width="127" height="26"></a>
       <button type="button" class="tombol-menu" id="tombol-menu" aria-expanded="false" aria-controls="menu">Menu</button>
       <nav id="menu" aria-label="Menu utama">
-        <a href="#/bank">Bank soal</a>
-        <a href="#/holding">Holding</a>
-        <a href="#/statistik">Statistik</a>
+        <a href="#/tes">Tes potensi terbang</a>
+        <a href="#/" data-ke="materi">Isi program</a>
         <a href="#/harga">Harga</a>
+        <a href="#/masuk">Masuk</a>
       </nav>
-      <button type="button" class="tombol-tema" id="tombol-tema">
-        <svg class="bulan" viewBox="0 0 20 20" aria-hidden="true"><path d="M16.5 12.2A7 7 0 0 1 7.800 3.500a7 7 0 1 0 8.700 8.700z"/></svg>
-        <svg class="matahari" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 6.5a3.5 3.5 0 1 0 0 7 3.500 3.500 0 0 0 0-7zM10 2v1.500M10 16.500V18M2 10h1.500M16.500 10H18M4.300 4.300l1.100 1.100M14.600 14.600l1.100 1.100M4.300 15.700l1.100-1.100M14.600 5.400l1.100-1.100"/></svg>
+      <button type="button" class="tombol-tema">
+        <svg class="bulan" viewBox="0 0 20 20" aria-hidden="true"><path d="M16.5 12.2A7 7 0 0 1 7.8 3.5a7 7 0 1 0 8.7 8.7z"/></svg>
+        <svg class="matahari" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 6.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7zM10 2v1.5M10 16.5V18M2 10h1.5M16.5 10H18M4.3 4.3l1.100 1.100M14.600 14.600l1.100 1.100M4.300 15.700l1.100-1.100M14.600 5.400l1.100-1.100"/></svg>
       </button>
+      <a class="tombol utama" href="#/dasbor">Coba gratis</a>
     </div>
   </header>
+  <!-- Menu ruang belajar. Isinya dibuat di js/app.js. -->
+  <aside class="sisi-app">
+    <a class="merek" href="#/dasbor"><img src="logo.svg" alt="Penerbang.id" width="127" height="26"></a>
+    <nav id="menu-app" aria-label="Ruang belajar"></nav>
+  </aside>
   <main id="isi" tabindex="-1">
     <p class="lebar halaman">Memuat soal…</p>
     <noscript><p class="lebar">Aktifkan JavaScript di browser untuk memakai situs ini.</p></noscript>
@@ -41,7 +47,7 @@
   <footer class="kaki">
     <div class="lebar">
       <p>Penerbang.id adalah materi persiapan dan latihan soal. Situs ini bukan training resmi dan tidak berafiliasi dengan DKPPU. Cek regulasi terbaru sebelum terbang.</p>
-      <p>Foto: <a href="https://commons.wikimedia.org/wiki/File:Runway_21L_at_Prescott_Regional_Airport%E2%80%93Ernest_A._Love_Field.jpg">Quintin Soloviev</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, dan <a href="https://commons.wikimedia.org/wiki/File:Long_Pujungan_Airstrip.jpg">AndreCruzPinto</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Keduanya dipotong.</p>
+      <p>Foto Long Pujungan: <a href="https://commons.wikimedia.org/wiki/File:Long_Pujungan_Airstrip.jpg">AndreCruzPinto</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>, dipotong.</p>
     </div>
   </footer>
   <script type="module" src="js/app.js"></script>

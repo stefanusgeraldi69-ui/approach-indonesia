@@ -1,98 +1,17 @@
 // Semua halaman selain kuis.
-import { acak, el, gerak, ikon, paragraf, persen, pesanGalat, segmen, tanya, tautan, tombol } from './alat.js';
+import { acak, el, ikon, paragraf, persen, pesanGalat, segmen, tanya, tautan, tombol } from './alat.js';
 import {
   DETIK_PER_SOAL, LISENSI, NILAI_LULUS, SOAL_UJIAN, SUBJEK,
   bank, config, kirimReview, muatReview, namaSubjek, nilai, soalUntuk, subjekUntuk,
 } from './data.js';
 import { cincin, entryHolding, lambang } from './gambar.js';
-import { kartuPilihan, kotakPembahasan, mulai, sesiAktif } from './kuis.js';
+import { mulai } from './kuis.js';
 import * as simpan from './simpan.js';
 
 const lebar = (...anak) => el('div', { class: 'lebar' }, ...anak);
 const halaman = (judul, ...anak) => el('div', { class: 'lebar halaman' }, el('h1', {}, judul), ...anak);
 const demo = () => config.mode === 'demo';
 const menitUntuk = (n) => Math.round((n * DETIK_PER_SOAL) / 60);
-
-// ---------- Beranda ----------
-
-// [aturan, pasal, Indonesia, keterangan, Amerika, keterangan]
-const BEDA = [
-  ['Pindah ke altimeter 1013.2 mb', 'CASR 91.121', 'Mulai 13.000 kaki', 'di sebelah barat bujur 135° timur. Di sebelah timurnya mulai 18.000 kaki.', 'Mulai 18.000 kaki', 'di mana pun.'],
-  ['Terbang VFR malam', 'CASR 91.152', 'Dilarang', 'kecuali diizinkan Director.', 'Boleh', 'dengan syarat cuaca malam.'],
-  ['VFR cruising level', 'CASR 91.159', 'Empat kuadran', 'dibagi menurut magnetic track.', 'Dua bagian', 'timur dan barat.'],
-  ['Laporan tertulis kecelakaan', 'CASR 830.6', 'Ke KNKT', 'dalam 24 jam.', 'Ke NTSB', ''],
-];
-
-const TANYA_JAWAB = [
-  ['Apakah soalnya sama dengan soal ujian DKPPU?', 'Berbeda. Semua soal ditulis dari nol berdasarkan regulasi dan handbook yang terbuka untuk umum. Soal ujian asli dan soal bocoran tidak dipakai di sini.'],
-  ['Siapa yang memeriksa soalnya?', 'Soal disusun dengan bantuan AI, lalu direview instruktur penerbang sebelum dinyatakan terbit. Di versi demo ini soalnya masih draft, dan statusnya tertulis di bawah tiap soal.'],
-  ['Kenapa soalnya berbahasa Inggris?', 'Teks CASR 61 dan 91 berbahasa Inggris, jadi istilahnya sama dengan yang kamu baca di regulasi. Pembahasannya berbahasa Indonesia.'],
-  ['Progres saya tersimpan di mana?', 'Di browser yang kamu pakai. Belum ada akun, jadi progresnya hilang kalau data browser dihapus.'],
-];
-
-function cobaSatuSoal() {
-  const soal = bank.get('AL-015') ?? [...bank.values()][0];
-  const kotak = el('div', { class: 'coba' });
-  let dipilih = null;
-  const gambar = (hasil, galat) => {
-    kotak.replaceChildren(
-      kartuPilihan(soal, {
-        dipilih, hasil, nama: 'coba',
-        onpilih: async (huruf) => {
-          dipilih = huruf;
-          try { gambar(await nilai(soal.id, huruf)); } catch (e) { gambar(null, pesanGalat(e)); }
-        },
-      }),
-      hasil ? kotakPembahasan(hasil)
-        : el('p', { class: 'tempat-bahasan', role: galat ? 'alert' : undefined }, galat ?? 'Pilih satu jawaban. Pembahasan dan pasalnya muncul di sini.'));
-    if (hasil) gerak(kotak.lastChild, { transform: 'translateX(32px)', opacity: 0 });
-  };
-  gambar();
-  return kotak;
-}
-
-const foto = (nama, kecil, besar, ukuran, lain) => el('img', {
-  src: `foto/${nama}-${besar}.webp`, srcset: `foto/${nama}-${kecil}.webp ${kecil}w, foto/${nama}-${besar}.webp ${besar}w`, sizes: ukuran, ...lain,
-});
-
-export function beranda(isi) {
-  const lanjut = sesiAktif();
-  const coba = el('section', { class: 'bagian abu' }, lebar(
-    el('h2', {}, 'Coba satu soal.'),
-    cobaSatuSoal()));
-  isi.replaceChildren(
-    el('section', { class: 'depan' }, lebar(
-      el('h1', {}, 'Latihan ujian teori pilot, sesuai CASR.'),
-      el('p', { class: 'pengantar' }, `${bank.size} soal ${demo() ? 'contoh ' : ''}dari sembilan subjek ujian DKPPU. Tiap jawaban dijelaskan, lengkap dengan pasal atau halaman sumbernya.`),
-      el('div', { class: 'aksi' },
-        lanjut ? tautan('Lanjutkan latihan', '#/kuis', 'tombol utama') : tautan('Mulai latihan', '#/bank', 'tombol utama'),
-        tombol('Coba satu soal', () => coba.scrollIntoView({ behavior: 'smooth' }))))),
-    foto('final', 1280, 2400, '100vw', { class: 'foto-depan', width: 2400, height: 1262, fetchpriority: 'high', alt: 'Runway terlihat lurus di depan dari kokpit Cessna 172 saat final approach' }),
-    el('section', { class: 'bagian' }, lebar(
-      el('h2', {}, 'Sembilan subjek, seperti di ujiannya.'),
-      el('p', { class: 'pengantar' }, `Tiap subjek berisi ${SOAL_UJIAN} soal dalam ${menitUntuk(SOAL_UJIAN)} menit, dengan batas lulus ${NILAI_LULUS}%. Mode simulasi memakai waktu per soal yang sama.`),
-      el('ul', { class: 'rak' }, subjekUntuk('PPL').map((s) => el('li', {}, el('a', { href: `#/bank/PPL/${s.kode}` },
-        lambang(s.kode), el('strong', {}, s.nama), el('small', {}, `${soalUntuk('PPL', s.kode).length} soal`))))))),
-    coba,
-    el('section', { class: 'bagian' }, lebar(
-      el('h2', {}, 'Terbang di sini, aturannya beda.'),
-      el('p', { class: 'pengantar' }, 'Banyak buku yang dipakai belajar ditulis untuk Amerika. Empat aturan ini paling sering tertukar.'),
-      foto('pujungan', 900, 1500, '(min-width: 80rem) 75rem, 100vw', { class: 'foto-lebar', width: 1500, height: 1190, loading: 'lazy', alt: 'Pesawat perintis di airstrip Long Pujungan, Kalimantan, dikelilingi warga' }),
-      el('table', { class: 'banding' },
-        el('thead', {}, el('tr', {}, ['Aturan', 'Indonesia', 'Amerika'].map((x) => el('th', { scope: 'col' }, x)))),
-        el('tbody', {}, BEDA.map(([aturan, pasal, id, idKet, us, usKet]) => el('tr', {},
-          el('th', { scope: 'row' }, aturan, el('small', {}, pasal)),
-          el('td', {}, el('strong', {}, id), idKet),
-          el('td', {}, el('strong', {}, us), usKet))))))),
-    el('section', { class: 'bagian malam' }, lebar(
-      el('h2', {}, 'Tiga cara masuk holding.'),
-      el('p', { class: 'pengantar' }, 'Pilih salah satu, lalu lihat jalur pesawatnya.'),
-      entryHolding(),
-      tautan(config.holding ? 'Buka simulator' : 'Baca materi holding', '#/holding'))),
-    el('section', { class: 'bagian' }, el('div', { class: 'lebar tanya' },
-      el('h2', {}, 'Tentang soal di sini.'),
-      el('div', { class: 'tanya-jawab' }, TANYA_JAWAB.map(([q, j]) => el('details', {}, el('summary', {}, q, ikon('bawah')), el('p', {}, j)))))));
-}
 
 // ---------- Bank soal ----------
 
@@ -129,9 +48,9 @@ export function halamanBank(isi, [lisensi = 'PPL', subjek]) {
   }));
   const area = el('div', {}, daftar);
 
-  isi.replaceChildren(halaman('Bank soal',
+  isi.replaceChildren(halaman('Latihan soal',
     el('p', { class: 'pengantar' }, demo()
-      ? 'Versi demo ini berisi sebagian kecil soal sebagai contoh. Semuanya bisa dikerjakan tanpa daftar.'
+      ? 'Pilih subjek, lalu kerjakan sesuai kecepatanmu. Versi demo ini berisi sebagian soal sebagai contoh.'
       : 'Ini bank soal lengkap di laptopmu. Yang online hanya sebagian sebagai contoh.'),
     el('div', { class: 'saring-atas' },
       el('nav', { class: 'segmen', 'aria-label': 'Lisensi', style: `--n:${LISENSI.length};--i:${LISENSI.findIndex((l) => l.kode === lisensi)}` }, LISENSI.map((l) => el('a', {
@@ -181,7 +100,7 @@ function halamanSubjek(isi, lisensi, kode) {
 
   isi.replaceChildren(
     el('div', { class: 'lebar halaman atas' },
-      el('a', { class: 'balik', href: `#/bank/${lisensi}` }, ikon('kanan'), 'Bank soal'),
+      el('a', { class: 'balik', href: `#/bank/${lisensi}` }, ikon('kanan'), 'Latihan soal'),
       el('h1', {}, namaSubjek(kode)),
       el('p', { class: 'pengantar' }, `${semua.length} soal untuk ${lisensi}. ${SUBJEK.find((s) => s.kode === kode).isi}.`)),
     el('div', { class: 'lebar atur' },
@@ -218,7 +137,7 @@ export function halamanStatistik(isi) {
   if (!simpan.adaProgres() && !simpan.semuaTanda().length) {
     isi.replaceChildren(halaman('Statistik',
       el('p', { class: 'pengantar' }, 'Belum ada yang bisa ditampilkan. Kerjakan beberapa soal dulu, lalu lihat subjek mana yang perlu diulang.'),
-      tautan('Buka bank soal', '#/bank', 'tombol utama')));
+      tautan('Buka latihan soal', '#/bank', 'tombol utama')));
     return;
   }
   const baris = SUBJEK.map((s) => ({ ...s, ...simpan.ringkas(semua.filter((x) => x.subjek === s.kode)) })).filter((s) => s.total);
@@ -261,22 +180,24 @@ export function halamanStatistik(isi) {
 
 // ---------- Harga ----------
 
-const PAKET = [
+export const PAKET = [
   { bulan: 1, harga: 99000, cocok: 'Untuk mengejar satu atau dua subjek' },
   { bulan: 3, harga: 249000, cocok: 'Untuk persiapan PPL' },
   { bulan: 6, harga: 449000, cocok: 'Untuk PPL lalu lanjut CPL' },
   { bulan: 12, harga: 799000, cocok: 'Untuk satu tahun penuh pendidikan' },
 ];
-const rupiah = (n) => `Rp${n.toLocaleString('id-ID')}`;
+export const rupiah = (n) => `Rp${n.toLocaleString('id-ID')}`;
 
 export function halamanHarga(isi) {
   const FITUR = [
+    ['Tes Potensi Terbang', true, true],
     ['Contoh soal di 9 subjek', true, true],
     ['Pembahasan dan rujukan pasal', true, true],
     ['Simulasi dengan batas waktu', true, true],
     ['Tandai soal dan catatan pribadi', true, true],
     ['Bank soal lengkap PPL, CPL, IR, dan ATPL', false, true],
     ['Progres tersimpan di akun, bisa dibuka di semua perangkat', false, true],
+    ['Materi interaktif dan PDF', false, true],
     ['Simulator holding dan intercept', false, true],
   ];
   isi.replaceChildren(halaman('Harga',
@@ -295,17 +216,19 @@ export function halamanHarga(isi) {
         el('thead', {}, el('tr', {}, ['Fitur', 'Gratis', 'Langganan'].map((t) => el('th', { scope: 'col' }, t)))),
         el('tbody', {}, FITUR.map(([nama, ...ada]) => el('tr', {}, el('th', { scope: 'row' }, nama),
           ada.map((a) => el('td', { class: a ? '' : 'tidak' }, a && ikon('benar'), a ? 'Ada' : 'Tidak'))))))),
-    tautan('Coba soal gratis', '#/bank', 'tombol utama')));
+    tautan('Coba gratis', '#/dasbor', 'tombol utama')));
 }
 
 // ---------- Holding ----------
 
 export function halamanHolding(isi) {
-  isi.replaceChildren(halaman('Holding pattern',
-    el('p', { class: 'pengantar' }, config.holding
-      ? 'Buka simulatornya, atau baca dulu dasar-dasarnya di bawah.'
-      : 'Simulator holding dan intercept sedang disiapkan. Ini dasar yang perlu dikuasai sebelum memakainya.'),
-    config.holding && tautan('Buka simulator', 'holding/index.html', 'tombol utama'),
+  isi.replaceChildren(el('div', { class: 'lebar halaman atas' },
+    el('a', { class: 'balik', href: '#/materi' }, ikon('kanan'), 'Materi'),
+    el('h1', {}, 'Holding pattern'),
+    el('p', { class: 'pengantar' }, 'Pilih cara entry-nya, lalu ikuti jalur pesawatnya. Versi PDF-nya memuat ketiga gambar sekaligus.'),
+    el('div', { class: 'aksi', style: 'margin-top:1.5rem' },
+      config.holding && tautan('Buka simulator', 'holding/index.html', 'tombol utama'),
+      el('a', { class: 'tombol', href: 'materi/holding-pattern.pdf', download: 'Penerbang.id - Holding pattern.pdf' }, 'Unduh PDF')),
     entryHolding(),
     el('section', {}, el('h2', {}, 'Timing dan koreksi angin'),
       el('ul', { class: 'poin' },
@@ -378,5 +301,5 @@ export async function halamanReview(isi) {
 export function tidakAda(isi) {
   isi.replaceChildren(halaman('Halaman ini tidak ada',
     el('p', { class: 'pengantar' }, 'Alamatnya mungkin salah ketik, atau soalnya belum tersedia di versi demo.'),
-    tautan('Kembali ke beranda', '#/', 'tombol utama')));
+    tautan('Kembali ke halaman depan', '#/', 'tombol utama')));
 }

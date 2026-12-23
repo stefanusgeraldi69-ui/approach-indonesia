@@ -1,7 +1,7 @@
 // Progres belajar, tersimpan di browser ini saja.
 
 const KUNCI = 'approach-indonesia-v1';
-const kosong = () => ({ soal: {}, tandai: [], catatan: {}, ujian: [], sesi: null });
+const kosong = () => ({ soal: {}, tandai: [], catatan: {}, ujian: [], bakat: {}, sesi: null });
 
 let data = kosong();
 try {
@@ -39,6 +39,13 @@ export function simpanCatatan(id, teks) {
 
 export const daftarUjian = () => data.ujian;
 export function catatUjian(hasil) { data.ujian = [hasil, ...data.ujian].slice(0, 50); tulis(); }
+
+// Hasil Tes Potensi Terbang: skor terakhir dan terbaik tiap tes.
+export const bakat = (id) => data.bakat[id] ?? null;
+export function catatBakat(id, skor) {
+  data.bakat[id] = { terakhir: skor, terbaik: Math.max(skor, data.bakat[id]?.terbaik ?? 0) };
+  tulis();
+}
 
 export const adaProgres = () => Object.keys(data.soal).length > 0 || data.ujian.length > 0;
 export function hapusSemua() { data = kosong(); tulis(); }
