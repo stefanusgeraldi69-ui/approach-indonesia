@@ -10,9 +10,12 @@
   <title>Penerbang.id</title>
   <link rel="icon" href="ikon.svg" type="image/svg+xml">
   <script>
-    // Tema dipasang sebelum halaman digambar, supaya tidak berkedip. Gelap kalau belum pernah dipilih.
+    // Dipasang sebelum halaman digambar, supaya tidak berkedip. Halaman umum selalu gelap;
+    // tema terang hanya berlaku di ruang belajar. Lihat pasangTema() di js/app.js.
     let tema = 'gelap';
-    try { tema = localStorage.getItem('penerbang-tema') ?? tema; } catch { /* penyimpanan diblokir */ }
+    if (!/^#?\/?$|^#\/(masuk|harga|tes)/.test(location.hash)) {
+      try { tema = localStorage.getItem('penerbang-tema') ?? tema; } catch { /* penyimpanan diblokir */ }
+    }
     document.documentElement.dataset.tema = tema;
   </script>
   <link rel="stylesheet" href="style.css">
@@ -28,17 +31,21 @@
         <a href="#/harga">Harga</a>
         <a href="#/masuk">Masuk</a>
       </nav>
-      <button type="button" class="tombol-tema">
-        <svg class="bulan" viewBox="0 0 20 20" aria-hidden="true"><path d="M16.5 12.2A7 7 0 0 1 7.8 3.5a7 7 0 1 0 8.7 8.7z"/></svg>
-        <svg class="matahari" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 6.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7zM10 2v1.5M10 16.5V18M2 10h1.5M16.5 10H18M4.3 4.3l1.100 1.100M14.600 14.600l1.100 1.100M4.300 15.700l1.100-1.100M14.600 5.400l1.100-1.100"/></svg>
-      </button>
       <a class="tombol utama" href="#/dasbor">Coba gratis</a>
     </div>
   </header>
   <!-- Menu ruang belajar. Isinya dibuat di js/app.js. -->
   <aside class="sisi-app">
     <a class="merek" href="#/dasbor"><img src="logo.svg" alt="Penerbang.id" width="127" height="26"></a>
-    <nav id="menu-app" aria-label="Ruang belajar"></nav>
+    <nav id="menu-app" aria-label="Ruang belajar">
+      <div class="bawah">
+        <button type="button" class="tombol-tema">
+          <svg class="bulan" viewBox="0 0 20 20" aria-hidden="true"><path d="M16.5 12.2A7 7 0 0 1 7.8 3.5a7 7 0 1 0 8.7 8.7z"/></svg>
+          <svg class="matahari" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 6.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7zM10 2v1.5M10 16.5V18M2 10h1.5M16.5 10H18M4.3 4.3l1.100 1.100M14.600 14.600l1.100 1.100M4.300 15.700l1.100-1.100M14.600 5.400l1.100-1.100"/></svg>
+          <span></span>
+        </button>
+      </div>
+    </nav>
   </aside>
   <main id="isi" tabindex="-1">
     <p class="lebar halaman">Memuat soal…</p>

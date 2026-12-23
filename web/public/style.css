@@ -138,7 +138,6 @@ button:disabled { cursor: not-allowed; }
 #menu a { display: flex; align-items: center; min-height: 3.25rem; color: var(--redup); text-decoration: none; transition: color 160ms; }
 #menu a[aria-current] { color: var(--teks); font-weight: 600; }
 .tombol-menu { display: none; }
-.tombol-tema { display: grid; place-items: center; flex: none; width: 2.5rem; height: 2.5rem; margin-right: -.625rem; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--redup); transition: background-color 160ms, color 160ms; }
 .tombol-tema svg { width: 1.125rem; height: 1.125rem; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .tombol-tema .matahari, [data-tema="gelap"] .tombol-tema .bulan { display: none; }
 [data-tema="gelap"] .tombol-tema .matahari { display: block; }
@@ -147,7 +146,7 @@ button:disabled { cursor: not-allowed; }
 
 /* Di atas pembuka malam, menunya putih tanpa latar. */
 .di-atas-malam .kepala { background: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
-.di-atas-malam :is(#menu a, .tombol-tema) { color: rgb(255 255 255 / .86); }
+.di-atas-malam #menu a { color: rgb(255 255 255 / .86); }
 .di-atas-malam .merek img { filter: brightness(0) invert(1); }
 
 /* ---------- Ruang belajar ---------- */
@@ -548,13 +547,12 @@ p + table { margin-top: 1.25rem; }
   a:hover > .lambang { background: var(--isi-sorot); }
   a.baris:hover, label.baris:hover, .daftar-cari button:hover, .daftar-hasil summary:hover { background: var(--sorot); }
   a.baris:active { background: var(--isi); }
-  #menu a:hover, .balik:hover, .tombol-tema:hover, #menu-app :is(a, button):hover { color: var(--teks); }
-  .di-atas-malam :is(#menu a, .tombol-tema):hover { color: #fff; }
+  #menu a:hover, .balik:hover, #menu-app :is(a, button):hover { color: var(--teks); }
+  .di-atas-malam #menu a:hover { color: #fff; }
   #menu-app :is(a, button):not([aria-current]):hover { background: var(--lapis); }
   .kata .tombol:not(.utama, :disabled):hover { background: rgb(255 255 255 / .26); }
   .pintu:hover strong { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: .2em; }
   .pilihan-sikap button:not(:disabled):hover { background: var(--isi); }
-  .tombol-tema:hover { background: var(--lapis); }
   .nomor button:not(.terisi, .benar, .salah, :disabled):hover { background: var(--isi); }
   .pintasan { display: block; }
 }
