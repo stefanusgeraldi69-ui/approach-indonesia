@@ -40,6 +40,7 @@ function buka(pertama = false) {
   document.body.classList.remove('di-atas-malam');
   if (nama !== 'tes') ruang = ruangRute;
   document.body.dataset.ruang = ruang;
+  pasangTema();
   tutupMenu();
   document.title = `${judul} | Penerbang.id`;
   for (const a of document.querySelectorAll('#menu a, #menu-app a')) {
@@ -51,11 +52,9 @@ function buka(pertama = false) {
   if (!pertama) isi.focus({ preventScroll: true });
 }
 
-const temaApp = document.querySelector('.tombol-tema').cloneNode(true);
-temaApp.append('Ganti tema');
-menuApp.append(
-  ...MENU_APP.map(([rute, gambar, nama]) => el('a', { href: `#/${rute}` }, ikon(gambar), nama)),
-  el('div', { class: 'bawah' }, temaApp, el('a', { href: '#/' }, ikon('keluar'), 'Halaman depan')));
+const bawah = menuApp.querySelector('.bawah');
+bawah.before(...MENU_APP.map(([rute, gambar, nama]) => el('a', { href: `#/${rute}` }, ikon(gambar), nama)));
+bawah.append(el('a', { href: '#/' }, ikon('keluar'), 'Halaman depan'));
 
 // Menu yang menuju bagian tertentu di halaman depan.
 menu.addEventListener('click', (e) => {
@@ -63,18 +62,20 @@ menu.addEventListener('click', (e) => {
   if (ke) setTimeout(() => document.getElementById(ke)?.scrollIntoView({ behavior: 'smooth' }), location.hash === '#/' || !location.hash ? 0 : 120);
 });
 
-const tombolTema = document.querySelectorAll('.tombol-tema');
-function pasangTema(tema) {
+// Tema bisa dipilih di ruang belajar saja. Halaman umum selalu gelap.
+const tombolTema = document.querySelector('.tombol-tema');
+let temaPilihan = 'gelap';
+try { temaPilihan = localStorage.getItem('penerbang-tema') ?? temaPilihan; } catch { /* penyimpanan diblokir */ }
+function pasangTema() {
+  const tema = ruang === 'belajar' ? temaPilihan : 'gelap';
   document.documentElement.dataset.tema = tema;
-  const label = tema === 'gelap' ? 'Pakai tema terang' : 'Pakai tema gelap';
-  for (const t of tombolTema) { t.setAttribute('aria-label', label); t.title = label; }
+  tombolTema.querySelector('span').textContent = tema === 'gelap' ? 'Tema terang' : 'Tema gelap';
   document.querySelector('meta[name="theme-color"]').content = tema === 'gelap' ? '#000000' : '#eeeff1';
 }
-pasangTema(document.documentElement.dataset.tema);
-for (const t of tombolTema) t.addEventListener('click', () => {
-  const tema = document.documentElement.dataset.tema === 'gelap' ? 'terang' : 'gelap';
-  pasangTema(tema);
-  try { localStorage.setItem('penerbang-tema', tema); } catch { /* temanya tetap berganti, hanya tidak diingat */ }
+tombolTema.addEventListener('click', () => {
+  temaPilihan = temaPilihan === 'gelap' ? 'terang' : 'gelap';
+  pasangTema();
+  try { localStorage.setItem('penerbang-tema', temaPilihan); } catch { /* temanya tetap berganti, hanya tidak diingat */ }
 });
 
 tombolMenu.addEventListener('click', () => {
@@ -86,7 +87,7 @@ document.addEventListener('keydown', (e) => {
 
 try {
   await muat();
-  if (config.review) menuApp.querySelector('.bawah').prepend(el('a', { href: '#/review' }, ikon('pena'), 'Review soal'));
+  if (config.review) bawah.prepend(el('a', { href: '#/review' }, ikon('pena'), 'Review soal'));
   window.addEventListener('hashchange', () => buka());
   buka(true);
 } catch (e) {
