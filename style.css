@@ -208,6 +208,7 @@ thead th { font-size: .875rem; color: var(--tinta-pudar); }
 .tabel-fitur .tidak { color: var(--tinta-pudar); }
 .tabel-statistik th, .tabel-statistik td { padding-inline: 0 1.25rem; vertical-align: middle; }
 .tabel-statistik th[scope="row"] { font-weight: 400; }
+.tabel-statistik td:last-child { white-space: nowrap; }
 .ketepatan { display: grid; grid-template-columns: minmax(6rem, 24rem) auto; align-items: center; gap: 1rem; font-variant-numeric: tabular-nums; }
 
 .tanya-jawab { margin-top: 1.5rem; max-width: 52rem; border-top: 1px solid var(--garis); }
