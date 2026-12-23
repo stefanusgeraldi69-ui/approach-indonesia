@@ -1,0 +1,12 @@
+# Jangan pernah diunggah: kunci, sumber PDF, bank soal lengkap, skill lokal
+.env*
+referensi/
+konten/
+.claude/
+node_modules/
+*.log
+
+# Dokumen internal pemilik, tidak untuk umum
+docs/
+CLAUDE.md
+MULAI DI SINI.md
