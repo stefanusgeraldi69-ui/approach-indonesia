@@ -24,7 +24,7 @@ function buka(pertama = false) {
   const [judul, halaman] = RUTE[nama ?? ''] ?? ['Halaman tidak ada', h.tidakAda];
   tinggalkanKuis();
   tutupMenu();
-  document.title = `${judul} | Approach Indonesia`;
+  document.title = `${judul} | Penerbang.id`;
   for (const a of menu.querySelectorAll('a')) {
     if (a.getAttribute('href') === `#/${nama ?? ''}`) a.setAttribute('aria-current', 'page');
     else a.removeAttribute('aria-current');
@@ -33,6 +33,21 @@ function buka(pertama = false) {
   window.scrollTo(0, 0);
   if (!pertama) isi.focus({ preventScroll: true });
 }
+
+const tombolTema = document.getElementById('tombol-tema');
+function pasangTema(tema) {
+  document.documentElement.dataset.tema = tema;
+  const label = tema === 'gelap' ? 'Pakai tema terang' : 'Pakai tema gelap';
+  tombolTema.setAttribute('aria-label', label);
+  tombolTema.title = label;
+  document.querySelector('meta[name="theme-color"]').content = tema === 'gelap' ? '#000000' : '#eeeff1';
+}
+pasangTema(document.documentElement.dataset.tema);
+tombolTema.addEventListener('click', () => {
+  const tema = document.documentElement.dataset.tema === 'gelap' ? 'terang' : 'gelap';
+  pasangTema(tema);
+  try { localStorage.setItem('penerbang-tema', tema); } catch { /* temanya tetap berganti, hanya tidak diingat */ }
+});
 
 tombolMenu.addEventListener('click', () => {
   tombolMenu.setAttribute('aria-expanded', String(menu.classList.toggle('terbuka')));
