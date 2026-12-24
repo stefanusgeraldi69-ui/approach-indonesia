@@ -1,6 +1,7 @@
 // Ruang belajar: dasbor, materi, simulasi, dan pintu masuknya.
-import { acak, el, ikon, persen, segmen, tautan, tombol } from './alat.js';
-import { DETIK_PER_SOAL, LISENSI, NILAI_LULUS, SOAL_UJIAN, SUBJEK, bank, namaSubjek, soalUntuk, subjekUntuk } from './data.js';
+import { acak, el, ikon, persen, tautan, tombol } from './alat.js';
+import { MATERI_DASAR, daftarMateri } from './dasar.js';
+import { DETIK_PER_SOAL, LISENSI, NILAI_LULUS, PROGRAM, SOAL_UJIAN, namaSubjek, programAda, soalUntuk, subjekUntuk } from './data.js';
 import { cincin, lambang } from './gambar.js';
 import { mulai, sesiAktif } from './kuis.js';
 import * as simpan from './simpan.js';
@@ -10,8 +11,10 @@ const menit = (n) => Math.round((n * DETIK_PER_SOAL) / 60);
 const lulus = (u) => u.benar * 100 >= NILAI_LULUS * u.total;
 const tanggal = (t) => new Date(t).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' });
 
-const daftarRingkas = () => SUBJEK
-  .map((s) => ({ ...s, ...simpan.ringkas(soalUntuk('PPL', s.kode)) }))
+// Siswa pilot belajar di satu program. Tanpa pilihan, anggap PPL.
+const lisensiKu = () => (LISENSI.some((l) => l.kode === simpan.program()) ? simpan.program() : 'PPL');
+const daftarRingkas = (lisensi) => subjekUntuk(lisensi)
+  .map((s) => ({ ...s, ...simpan.ringkas(soalUntuk(lisensi, s.kode)) }))
   .filter((s) => s.total);
 
 // ---------- Masuk ----------
@@ -26,7 +29,22 @@ export function halamanMasuk(isi) {
 
 // ---------- Dasbor ----------
 
-function langkahBerikut(daftar) {
+// Pertanyaan pertama setelah masuk, karena calon siswa dan siswa pilot butuh isi yang berbeda.
+export function halamanPilih(isi) {
+  const pilihan = (p) => {
+    const ada = programAda(p.kode);
+    const baris = [el('span', { class: 'nama' }, el('strong', {}, p.nama), el('small', {}, p.untuk)), el('span', { class: 'capaian' }, ada ? '' : 'Menyusul'), ada && ikon('kanan')];
+    return el('li', {}, ada ? el('a', { class: 'baris', href: `#/mulai/${p.kode}` }, baris) : el('div', { class: 'baris segera' }, baris));
+  };
+  const [calon, ...siswa] = PROGRAM;
+  isi.replaceChildren(el('div', { class: 'lebar halaman pilih-program' },
+    el('h1', {}, 'Kamu sedang di tahap mana?'),
+    el('p', { class: 'pengantar' }, 'Isi dasbornya menyesuaikan pilihanmu. Bisa diganti kapan saja.'),
+    el('section', {}, el('h2', {}, 'Mau daftar sekolah pilot'), el('ul', { class: 'grup' }, pilihan(calon))),
+    el('section', {}, el('h2', {}, 'Sudah siswa pilot'), el('ul', { class: 'grup' }, siswa.map(pilihan)))));
+}
+
+function langkahBerikut(daftar, lisensi) {
   const sesi = sesiAktif();
   if (sesi) {
     const terjawab = Object.keys(sesi.jawaban).length;
@@ -34,29 +52,47 @@ function langkahBerikut(daftar) {
   }
   const lemah = daftar.filter((s) => s.dikerjakan >= 5 && s.benar * 100 < NILAI_LULUS * s.dikerjakan)
     .sort((a, b) => a.benar / a.dikerjakan - b.benar / b.dikerjakan)[0];
-  if (lemah) return [`Ulangi ${lemah.nama}`, `Ketepatanmu di sini baru ${persen(lemah.benar, lemah.dikerjakan)}%, di bawah batas lulus ${NILAI_LULUS}%.`, tautan('Latih sekarang', `#/bank/PPL/${lemah.kode}`, 'tombol utama')];
+  if (lemah) return [`Ulangi ${lemah.nama}`, `Ketepatanmu di sini baru ${persen(lemah.benar, lemah.dikerjakan)}%, di bawah batas lulus ${NILAI_LULUS}%.`, tautan('Latih sekarang', `#/bank/${lisensi}/${lemah.kode}`, 'tombol utama')];
   const baru = daftar.find((s) => s.dikerjakan < s.total) ?? daftar[0];
-  return [`${baru.dikerjakan ? 'Lanjutkan' : 'Mulai dari'} ${baru.nama}`, baru.dikerjakan ? `Masih ada ${baru.total - baru.dikerjakan} soal yang belum kamu kerjakan.` : `${baru.isi}.`, tautan('Buka soalnya', `#/bank/PPL/${baru.kode}`, 'tombol utama')];
+  return [`${baru.dikerjakan ? 'Lanjutkan' : 'Mulai dari'} ${baru.nama}`, baru.dikerjakan ? `Masih ada ${baru.total - baru.dikerjakan} soal yang belum kamu kerjakan.` : `${baru.isi}.`, tautan('Buka soalnya', `#/bank/${lisensi}/${baru.kode}`, 'tombol utama')];
+}
+
+const pintu = (kode, tujuan, nama, kata) => el('a', { class: 'pintu', href: tujuan }, ikon(kode), el('strong', {}, nama), el('span', {}, kata));
+const kartuLanjut = (judul, keterangan, aksi) => el('section', { class: 'lanjut' }, el('div', {}, el('h2', {}, judul), el('p', {}, keterangan)), aksi);
+
+function dasborCalon(isi) {
+  const semua = Object.entries(MATERI_DASAR);
+  const berikut = semua.find(([k]) => !simpan.materiDibuka(k));
+  const dibuka = semua.filter(([k]) => simpan.materiDibuka(k)).length;
+  isi.replaceChildren(halaman('Persiapan sekolah pilot',
+    berikut
+      ? kartuLanjut(`${dibuka ? 'Lanjut ke' : 'Mulai dari'} ${berikut[1].nama}`, `${berikut[1].ringkas}. ${dibuka} dari ${semua.length} materi sudah kamu buka.`, tautan('Buka materi', `#/dasar/${berikut[0]}`, 'tombol utama'))
+      : kartuLanjut('Semua materi yang ada sudah kamu buka', 'Materi berikutnya sedang ditulis. Sambil menunggu, pahami jalur lisensinya.', tautan('Baca jalur jadi pilot', '#/jalur', 'tombol utama')),
+    el('section', {}, el('h2', {}, 'Materi'), daftarMateri()),
+    el('section', {}, el('h2', {}, 'Sudah diterima di sekolah pilot?'),
+      el('p', { class: 'pengantar' }, 'Ganti ke program PPL untuk mulai berlatih soal ujiannya.'), tautan('Ganti program', '#/pilih'))));
 }
 
 export function halamanDasbor(isi) {
-  const daftar = daftarRingkas();
-  const [judul, keterangan, aksi] = langkahBerikut(daftar);
+  if (!simpan.program()) return halamanPilih(isi);
+  if (simpan.program() === 'calon') return dasborCalon(isi);
+  const lisensi = lisensiKu();
+  const daftar = daftarRingkas(lisensi);
+  if (!daftar.length) return halamanPilih(isi);
+  const catatan = PROGRAM.find((p) => p.kode === lisensi).catatan;
   const ujian = simpan.daftarUjian()[0];
-  const total = simpan.ringkas([...bank.values()]);
-  const pintu = (kode, tujuan, nama, kata) => el('a', { class: 'pintu', href: tujuan }, ikon(kode), el('strong', {}, nama), el('span', {}, kata));
+  const total = simpan.ringkas(soalUntuk(lisensi));
 
-  isi.replaceChildren(halaman('Dasbor',
-    el('section', { class: 'lanjut' },
-      el('div', {}, el('h2', {}, judul), el('p', {}, keterangan)), aksi),
+  isi.replaceChildren(halaman(`Program ${lisensi}`,
+    catatan && el('p', { class: 'pengantar' }, catatan),
+    kartuLanjut(...langkahBerikut(daftar, lisensi)),
     el('nav', { class: 'pintu-pintu', 'aria-label': 'Cara belajar' },
       pintu('buku', '#/materi', 'Materi', 'Pahami konsepnya lewat gambar yang bisa digerakkan.'),
       pintu('daftar', '#/bank', 'Latihan soal', 'Jawab satu per satu, dengan pembahasan langsung.'),
-      pintu('jam', '#/simulasi', 'Simulasi ujian', 'Format dan waktu seperti ujian DKPPU.'),
-      pintu('bidik', '#/tes', 'Tes potensi terbang', 'Koordinasi, orientasi, memori, dan multitasking.')),
+      pintu('jam', '#/simulasi', 'Simulasi ujian', 'Format dan waktu seperti ujian DKPPU.')),
     el('div', { class: 'dasbor-bawah' },
-      el('section', {}, el('h2', {}, 'Progres PPL'),
-        el('ul', { class: 'grup' }, daftar.map((s) => el('li', {}, el('a', { class: 'baris', href: `#/bank/PPL/${s.kode}` },
+      el('section', {}, el('h2', {}, `Progres ${lisensi}`),
+        el('ul', { class: 'grup' }, daftar.map((s) => el('li', {}, el('a', { class: 'baris', href: `#/bank/${lisensi}/${s.kode}` },
           lambang(s.kode), el('span', { class: 'nama' }, s.nama),
           el('span', { class: 'capaian' }, s.dikerjakan ? `${persen(s.benar, s.dikerjakan)}% benar` : 'Belum mulai'),
           cincin(s.dikerjakan, s.total)))))),
@@ -97,17 +133,14 @@ export function halamanMateri(isi) {
 
 // ---------- Simulasi ----------
 
-export function halamanSimulasi(isi, [lisensi = 'PPL']) {
-  const pilihanLisensi = LISENSI.filter((l) => soalUntuk(l.kode).length);
-  const kode = pilihanLisensi.some((l) => l.kode === lisensi) ? lisensi : 'PPL';
+export function halamanSimulasi(isi) {
+  const kode = lisensiKu();
   const riwayat = simpan.daftarUjian();
   const daftar = subjekUntuk(kode).map((s) => ({ ...s, soal: soalUntuk(kode, s.kode) })).filter((s) => s.soal.length);
   const mulaiUjian = (s) => mulai({ mode: 'simulasi', judul: `Simulasi ${s.nama}, ${kode}`, ids: acak(s.soal.map((x) => x.id)).slice(0, SOAL_UJIAN) });
 
-  isi.replaceChildren(halaman('Simulasi ujian',
+  isi.replaceChildren(halaman(`Simulasi ujian ${kode}`,
     el('p', { class: 'pengantar' }, `Ujian DKPPU berisi ${SOAL_UJIAN} soal dalam ${menit(SOAL_UJIAN)} menit per subjek, dengan batas lulus ${NILAI_LULUS}%. Pembahasannya baru terbuka setelah selesai.`),
-    pilihanLisensi.length > 1 && el('div', { class: 'saring-atas' },
-      segmen('lisensi-ujian', 'Lisensi', pilihanLisensi.map((l) => [l.kode, l.kode]), kode, (k) => halamanSimulasi(isi, [k]))),
     el('ul', { class: 'grup daftar-bank' }, daftar.map((s) => {
       const n = Math.min(SOAL_UJIAN, s.soal.length);
       return el('li', {}, el('div', { class: 'baris' }, lambang(s.kode),

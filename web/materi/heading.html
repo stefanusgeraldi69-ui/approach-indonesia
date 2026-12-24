@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><title>Heading dan nomor runway</title><link rel="stylesheet" href="gaya.css"><style>.atas{display:grid;grid-template-columns:86mm 1fr;gap:9mm;align-items:center;margin-top:6mm}.kompas{width:100%%}.kompas circle{fill:#f3f3f5}.kompas path{stroke:#a9a9b0;stroke-width:1.2;fill:none}.kompas .besar{stroke:#1d1d1f;stroke-width:2}.kompas text{fill:#66666b;font:500 13px 'Segoe UI';text-anchor:middle}.kompas .mata{fill:#1d1d1f;font-weight:700;font-size:20px}.kompas .pesawat-atas{fill:#fc0;stroke:#1d1d1f}table{width:100%%;border-collapse:collapse}td,th{padding:2mm 0;border-bottom:.25mm solid #dcdce0;text-align:left}th{color:#66666b;font-weight:500;font-size:9pt}</style></head><body>
+<header><img src="../public/logo.svg" alt="Penerbang.id"><span>Persiapan sekolah pilot</span></header>
+<h1>Heading dan nomor runway</h1>
+<p>Semua arah disebut dalam derajat, dihitung searah jarum jam dari utara, dan selalu tiga angka.</p>
+<div class="atas"><div id="k"></div><div><p>Pesawat di gambar mengarah ke <b>060</b>, dibaca <b>"heading zero six zero"</b>.</p><p>Timur 090, selatan 180, barat 270, dan utara 360.</p></div></div>
+<h2>Kenapa disebut magnetic</h2>
+<p>Kompas menunjuk kutub utara magnetik, yang letaknya tidak sama dengan kutub utara di peta. Selisih sudut antara keduanya disebut variation, dan besarnya berbeda di tiap tempat. Arah yang diukur dari utara magnetik disebut magnetic heading.</p>
+<h2>Nomor runway</h2>
+<p>Ambil arah magnetik runway, bagi sepuluh, lalu bulatkan. Runway yang mengarah ke 243° diberi nomor 24, dan ujung sebaliknya 063°, jadi nomornya 06. Runway sejajar ditambah huruf L (kiri), C (tengah), atau R (kanan).</p>
+<h2>Latihan</h2>
+<table><tr><th>Arah runway</th><th>Nomornya</th><th>Ujung sebaliknya</th><th>Cara membaca arahnya di radio</th></tr><tr><td>087°</td><td><span class="garis"></span></td><td><span class="garis"></span></td><td><span class="garis" style="min-width:48mm"></span></td></tr><tr><td>154°</td><td><span class="garis"></span></td><td><span class="garis"></span></td><td><span class="garis" style="min-width:48mm"></span></td></tr><tr><td>318°</td><td><span class="garis"></span></td><td><span class="garis"></span></td><td><span class="garis" style="min-width:48mm"></span></td></tr></table>
+<p style="margin-top:3mm;font-size:8.6pt;color:#66666b">Jawaban: 09 dan 27, zero eight seven. 15 dan 33, one five four. 32 dan 14, three one eight.</p>
+<footer>Sumber: PHAK, FAA-H-8083-25C, hal. 8-24 (variation), 16-6 (heading), 14-5 dan 14-8 (nomor runway).
+<br>Materi persiapan, bukan training resmi, dan tidak menjamin diterima di sekolah penerbangan mana pun. Belum direview instruktur.</footer>
+<script type="module">
+import { mainHeading } from '../public/js/dasar.js';
+document.getElementById('k').append(mainHeading().querySelector('.kompas'));
+</script></body></html>

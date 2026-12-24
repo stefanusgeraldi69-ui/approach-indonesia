@@ -45,7 +45,10 @@ export function halamanTes(isi, [id]) {
         el('span', { class: 'nama' }, el('strong', {}, TES[k].nama), el('small', {}, `${TES[k].ukur}, ${TES[k].lama}`)),
         el('span', { class: 'capaian' }, h ? `Terakhir ${h.terakhir}, terbaik ${h.terbaik}` : 'Belum dicoba'), ikon('kanan')));
     })),
-    el('p', { class: 'kecil', style: 'margin-top:1.25rem;max-width:44rem' }, CATATAN)));
+    el('p', { class: 'kecil', style: 'margin-top:1.25rem;max-width:44rem' }, CATATAN),
+    el('section', {}, el('h2', {}, 'Tertarik jadi pilot?'),
+      el('p', { class: 'pengantar' }, 'Siapkan bekalnya sebelum mendaftar. Programnya dimulai dari hal paling dasar.'),
+      tautan('Lihat persiapan sekolah pilot', '#/persiapan'))));
 }
 
 function kerangka(isi, id, ...anak) {

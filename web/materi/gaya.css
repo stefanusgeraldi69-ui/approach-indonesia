@@ -1,0 +1,14 @@
+/* Gaya bersama untuk PDF materi (A4). */
+@page { size: A4; margin: 0; }
+* { box-sizing: border-box; margin: 0; }
+body { width: 210mm; height: 297mm; padding: 16mm 17mm 13mm; display: flex; flex-direction: column; font: 10.2pt/1.5 "Segoe UI Variable Text", "Segoe UI", sans-serif; color: #1d1d1f; }
+header { display: flex; justify-content: space-between; align-items: center; color: #66666b; font-size: 9pt; }
+header img { height: 7mm; }
+h1, h2, h3, .besar { font-family: "Segoe UI Variable Display", "Segoe UI", sans-serif; font-weight: 600; }
+h1 { margin-top: 10mm; font-size: 29pt; line-height: 1.05; letter-spacing: -.025em; }
+h1 + p { max-width: 150mm; margin-top: 3mm; font-size: 12pt; line-height: 1.42; color: #55555b; }
+h2 { margin: 7mm 0 2mm; font-size: 14pt; line-height: 1.2; letter-spacing: -.012em; }
+p + p { margin-top: 2mm; }
+.dua { display: grid; grid-template-columns: 1fr 1fr; gap: 0 9mm; }
+.garis { display: inline-block; min-width: 26mm; border-bottom: .3mm solid #8b8b91; }
+footer { margin-top: auto; font-size: 8pt; line-height: 1.45; color: #66666b; }

@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><title>Kenapa pesawat bisa terbang</title><link rel="stylesheet" href="gaya.css"><style>.tiga{display:grid;grid-template-columns:repeat(3,1fr);gap:5mm;margin-top:6mm}.terowongan{width:100%%;background:#f3f3f5;border-radius:3mm}.tiga h3{margin-top:2.5mm;font-size:11.5pt}.tiga p{font-size:9.3pt}.alir{fill:none;stroke:#b1b1b8;stroke-width:2.4}.alir.kacau{stroke:#c4232b}.sayap{fill:#1d1d1f}.batang-panah{stroke:currentColor;stroke-width:6;fill:none}.kepala-panah{fill:currentColor}g.gaya-naik{color:#e0a800}g.gaya-turun{color:#77777e}.terowongan text{font:600 21px 'Segoe UI';fill:#1d1d1f;paint-order:stroke;stroke:#f3f3f5;stroke-width:6px}.empat{display:grid;grid-template-columns:repeat(4,1fr);gap:5mm}.empat b{display:block;font-size:12pt}</style></head><body>
+<header><img src="../public/logo.svg" alt="Penerbang.id"><span>Persiapan sekolah pilot</span></header>
+<h1>Kenapa pesawat bisa terbang</h1>
+<p>Sayap terus membelokkan udara, dan udara membalas dengan mendorong sayap ke atas.</p>
+<div class="tiga" id="t"></div>
+<h2>Empat gaya</h2>
+<div class="empat"><p><b>Lift</b>Gaya angkat dari sayap, melawan weight.</p><p style="margin:0"><b>Weight</b>Berat pesawat, menarik ke bawah.</p><p style="margin:0"><b>Thrust</b>Dorongan ke depan dari mesin.</p><p style="margin:0"><b>Drag</b>Hambatan udara, menahan ke belakang.</p></div>
+<p style="margin-top:2mm">Saat terbang lurus, mendatar, dan kecepatannya tetap, gaya yang berlawanan saling meniadakan.</p>
+<h2>Dari mana lift muncul</h2>
+<p>Udara di atas sayap bergerak lebih cepat, dan tekanannya jadi lebih rendah daripada di bawah sayap. Sayap juga membelokkan udara ke bawah, dan sebagai reaksinya udara mendorong sayap ke atas. Lift berasal dari keduanya.</p>
+<h2>Dua cara menambah lift</h2>
+<p>Terbang lebih cepat: dua kali lebih cepat menghasilkan empat kali lift. Atau perbesar angle of attack, yaitu sudut sayap terhadap arah datangnya udara. Lewat dari sudut kritis, lift turun cepat. Itulah stall, dan penyebabnya sudut yang terlalu besar, bukan mesin yang mati.</p>
+<h2>Jawab dengan kata-katamu</h2>
+<p>Pesawat melambat tetapi harus tetap mendatar. Apa yang harus dilakukan pilot, dan apa risikonya?</p>
+<p><span class="garis" style="width:100%;height:7mm"></span><span class="garis" style="width:100%;height:7mm"></span></p>
+<footer>Sumber: PHAK, FAA-H-8083-25C, hal. 3-2, 4-7, 4-8, 5-2, 5-4, 5-5, dan 5-25. Gambarnya disederhanakan. Sudut kritis 20° diambil dari contoh sayap di PHAK gambar 5-5, dan tiap pesawat berbeda.
+<br>Materi persiapan, bukan training resmi, dan tidak menjamin diterima di sekolah penerbangan mana pun. Belum direview instruktur.</footer>
+<script type="module">
+import { mainLift } from '../public/js/dasar.js';
+const buat = (laju, sudut, judul, kata) => {
+  const m = mainLift(); const [a, b] = m.querySelectorAll('input');
+  a.value = laju; a.dispatchEvent(new Event('input')); b.value = sudut; b.dispatchEvent(new Event('input'));
+  const kotak = document.createElement('div'); kotak.innerHTML = `${m.querySelector('.terowongan').outerHTML}<h3>${judul}</h3><p>${kata}</p>`; return kotak;
+};
+document.getElementById('t').append(buat(100, 6, 'Mendatar', 'Lift sama besar dengan weight.'), buat(100, 14, 'Naik', 'Sudutnya diperbesar, dan lift bertambah.'), buat(75, 24, 'Stall', 'Sudutnya melewati batas kritis. Udara lepas dari sayap.'));
+</script></body></html>

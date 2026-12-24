@@ -16,7 +16,7 @@ const BROWSER = [
   '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
 ].find(existsSync);
 if (!BROWSER) throw new Error('Chrome atau Edge tidak ditemukan.');
-const TIPE = { '.html': 'text/html', '.js': 'text/javascript', '.svg': 'image/svg+xml' };
+const TIPE = { '.html': 'text/html', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.css': 'text/css' };
 
 // Halamannya memakai modul JavaScript, jadi harus dibuka lewat server, bukan langsung dari berkas.
 const server = createServer(async (req, res) => {

@@ -1,11 +1,12 @@
 // Halaman depan: memperkenalkan situs ke calon pelanggan.
-import { el, gerak, ikon, pesanGalat, tautan, tombol } from './alat.js';
-import { DETIK_PER_SOAL, LISENSI, NILAI_LULUS, SOAL_UJIAN, bank, nilai, soalUntuk, subjekUntuk } from './data.js';
-import { entryHolding, lambang } from './gambar.js';
-import { PAKET, rupiah } from './halaman.js';
+import { el, gerak, ikon, pesanGalat, segmen, tautan, tombol } from './alat.js';
+import { mainLift } from './dasar.js';
+import { DETIK_PER_SOAL, LISENSI, NILAI_LULUS, SOAL_UJIAN, bank, nilai, programAda } from './data.js';
+import { entryHolding } from './gambar.js';
+import { daftarPaket } from './halaman.js';
 import { kartuPilihan, kotakPembahasan } from './kuis.js';
 import { malam } from './malam.js';
-import { TES, kartuOrientasi, sikap, soalOrientasi } from './tes.js';
+import { kartuOrientasi, sikap, soalOrientasi } from './tes.js';
 
 const lebar = (...anak) => el('div', { class: 'lebar' }, ...anak);
 const menitUjian = Math.round((SOAL_UJIAN * DETIK_PER_SOAL) / 60);
@@ -22,6 +23,7 @@ const TANYA_JAWAB = [
   ['Apakah soalnya sama dengan soal ujian DKPPU?', 'Berbeda. Semua soal ditulis dari nol berdasarkan regulasi dan handbook yang terbuka untuk umum. Soal ujian asli dan soal bocoran tidak dipakai di sini.'],
   ['Siapa yang memeriksa soalnya?', 'Soal disusun dengan bantuan AI, lalu direview instruktur penerbang sebelum dinyatakan terbit. Di versi demo ini soalnya masih draft, dan statusnya tertulis di bawah tiap soal.'],
   ['Kenapa soalnya berbahasa Inggris?', 'Teks CASR 61 dan 91 berbahasa Inggris, jadi istilahnya sama dengan yang kamu baca di regulasi. Pembahasannya berbahasa Indonesia.'],
+  ['Saya belum jadi siswa pilot. Mulai dari mana?', 'Coba tes potensi terbang dulu, lalu buka persiapan sekolah pilot. Keduanya dibuat untuk orang yang belum tahu apa-apa soal penerbangan.'],
   ['Apakah ini pengganti ground school?', 'Bukan. Ini materi persiapan dan latihan soal untuk menemani belajarmu. Pelatihan resmi tetap di sekolah penerbang.'],
 ];
 
@@ -74,8 +76,20 @@ const layarSimulasi = () => el('div', { class: 'layar-simulasi', 'aria-hidden': 
   el('div', { class: 'judul-layar' }, el('span', {}, 'Simulasi Air Law, PPL'), el('span', { class: 'waktu' }, '41:30')),
   el('div', { class: 'nomor' }, Array.from({ length: SOAL_UJIAN }, (_, i) => el('span', { class: i < 13 ? 'terisi' : i === 13 ? 'kini' : '' }, String(i + 1)))));
 
-const bagian = (id, judul, pengantar, ...isi) => el('section', { class: 'bagian', id }, lebar(
-  el('h2', {}, judul), el('p', { class: 'pengantar' }, pengantar), ...isi));
+// Empat contoh isi dalam satu tempat, supaya halaman depan tidak memanjang.
+const CONTOH = {
+  sayap: ['Kenapa terbang', 'Ubah kecepatan dan sudut sayapnya. Cari tahu kapan pesawatnya naik, dan kapan stall.', mainLift],
+  holding: ['Holding', 'Pilih cara entry-nya, lalu lihat pesawatnya terbang mengikuti jalur itu.', entryHolding],
+  soal: ['Latihan soal', 'Tiap jawaban dijelaskan dalam bahasa Indonesia, lengkap dengan pasal atau halaman sumbernya.', cobaSatuSoal],
+  simulasi: ['Simulasi', `${SOAL_UJIAN} soal, ${menitUjian} menit, batas lulus ${NILAI_LULUS}%, sesuai format ujian DKPPU.`, layarSimulasi],
+};
+function contohIsi() {
+  const kata = el('p', { class: 'pengantar', role: 'status' });
+  const wadah = el('div', { class: 'wadah-contoh' });
+  const tampil = (k) => { kata.textContent = CONTOH[k][1]; wadah.replaceChildren(CONTOH[k][2]()); };
+  tampil('sayap');
+  return [segmen('contoh', 'Contoh isi', Object.entries(CONTOH).map(([k, [nama]]) => [k, nama]), 'sayap', (k) => { tampil(k); gerak(wadah.firstChild, { transform: 'translateY(16px)', opacity: 0 }); }), kata, wadah];
+}
 
 export function halamanDepan(isi) {
   const kanvas = el('canvas', { 'aria-hidden': 'true' });
@@ -84,59 +98,56 @@ export function halamanDepan(isi) {
       kanvas,
       el('div', { class: 'lebar kata' },
         el('h1', { lang: 'en' }, 'Your aviation journey starts here.'),
-        el('p', {}, 'Materi, latihan soal, dan simulasi ujian teori pilot, disusun mengikuti aturan Indonesia.'),
+        el('p', {}, 'Dari baru mau mendaftar sampai menyiapkan ujian lisensi, disusun mengikuti aturan Indonesia.'),
         el('div', { class: 'aksi' },
           tautan('Coba gratis', '#/dasbor', 'tombol utama'),
           tautan('Tes potensi terbangmu', '#/tes')))));
 
   isi.replaceChildren(
     pembuka,
-    el('section', { class: 'bagian', id: 'potensi' }, lebar(
+    el('section', { class: 'bagian', id: 'tahap' }, lebar(
+      el('h2', {}, 'Kamu sedang di tahap mana?'),
+      el('div', { class: 'dua-pintu' },
+        el('div', {},
+          el('h3', {}, 'Mau daftar sekolah pilot'),
+          el('p', {}, 'Kenali dunia penerbangan dari nol: alfabet pilot, arah, dan kenapa pesawat bisa terbang. Cek juga umur dan syarat lisensinya.'),
+          el('div', { class: 'aksi' }, tautan('Lihat persiapannya', '#/persiapan'), tautan('Jalur jadi pilot', '#/jalur'))),
+        el('div', {},
+          el('h3', {}, 'Sudah siswa pilot'),
+          el('p', {}, 'Pilih program sesuai lisensi yang kamu kejar. Isinya materi, latihan soal, dan simulasi ujian.'),
+          el('div', { class: 'aksi' }, LISENSI.map((l) => (programAda(l.kode)
+            ? tautan(l.kode, `#/mulai/${l.kode}`)
+            : el('span', { class: 'tombol belum' }, `${l.kode}, menyusul`)))))))),
+    el('section', { class: 'bagian abu', id: 'potensi' }, lebar(
       el('h2', {}, 'Punya bakat terbang? Coba dulu.'),
-      el('p', { class: 'pengantar' }, 'Empat tes singkat tentang kemampuan yang dipakai pilot. Gratis dan terbuka untuk siapa saja, tanpa perlu tahu apa pun soal penerbangan.'),
+      el('p', { class: 'pengantar' }, 'Ini satu contoh dari empat tes: koordinasi, orientasi ruang, memori, dan multitasking. Gratis, sekitar lima menit, dan tidak perlu tahu apa pun soal penerbangan.'),
       contohOrientasi(),
-      el('div', { class: 'baris-tes' },
-        el('ul', {}, Object.values(TES).map((t) => el('li', {}, lambang(t.lambang), el('span', {}, el('strong', {}, t.nama), el('small', {}, t.ukur))))),
-        tautan('Mulai tes lengkapnya', '#/tes', 'tombol utama')))),
-    bagian('materi', 'Materi yang bisa digerakkan.', 'Pilih cara entry-nya dan lihat pesawatnya terbang. Konsep yang susah dibayangkan dari buku jadi kelihatan jalannya.',
-      entryHolding()),
-    bagian('latihan', 'Salah menjawab, langsung tahu kenapa.', 'Tiap soal punya pembahasan berbahasa Indonesia, lengkap dengan pasal atau halaman sumbernya. Coba yang ini.',
-      cobaSatuSoal()),
-    el('section', { class: 'bagian', id: 'simulasi' }, el('div', { class: 'lebar berdua' },
-      el('div', {},
-        el('h2', {}, 'Rasakan ujiannya sebelum harinya.'),
-        el('p', { class: 'pengantar' }, `${SOAL_UJIAN} soal, ${menitUjian} menit, batas lulus ${NILAI_LULUS}%. Simulasinya memakai format ujian DKPPU, dan nilainya keluar begitu kamu selesai.`)),
-      layarSimulasi())),
+      tautan('Mulai tes lengkapnya', '#/tes'))),
+    el('section', { class: 'bagian', id: 'materi' }, lebar(
+      el('h2', {}, 'Belajar dengan mencoba.'), contohIsi())),
     el('section', { class: 'bagian abu' }, lebar(
       el('h2', {}, 'Terbang di sini, aturannya beda.'),
       el('p', { class: 'pengantar' }, 'Banyak buku yang dipakai belajar ditulis untuk Amerika. Empat aturan ini paling sering tertukar.'),
-      foto('pujungan', 900, 1500, '(min-width: 80rem) 75rem, 100vw', { class: 'foto-lebar', width: 1500, height: 1190, loading: 'lazy', alt: 'Pesawat perintis di airstrip Long Pujungan, Kalimantan, dikelilingi warga' }),
       el('table', { class: 'banding' },
         el('thead', {}, el('tr', {}, ['Aturan', 'Indonesia', 'Amerika'].map((x) => el('th', { scope: 'col' }, x)))),
         el('tbody', {}, BEDA.map(([aturan, pasal, id, idKet, us, usKet]) => el('tr', {},
           el('th', { scope: 'row' }, aturan, el('small', {}, pasal)),
           el('td', {}, el('strong', {}, id), idKet),
           el('td', {}, el('strong', {}, us), usKet))))))),
-    bagian('jalur', 'Dari PPL sampai ATPL.', 'Satu tempat belajar untuk seluruh rutenya. Bank soalnya diisi bertahap, dan ATPL menyusul paling akhir.',
-      el('ol', { class: 'rute' }, LISENSI.map((l) => {
-        const ada = soalUntuk(l.kode).length > 0;
-        return el('li', { class: ada ? '' : 'segera' }, el('strong', {}, l.kode), el('span', { lang: 'en' }, l.nama), el('small', {}, ada ? 'Sudah bisa dicoba' : 'Sedang disiapkan'));
-      })),
-      el('ul', { class: 'rak' }, subjekUntuk('PPL').map((s) => el('li', {}, lambang(s.kode), el('strong', {}, s.nama))))),
-    bagian('harga', 'Satu langganan, semua subjek.', 'Dibayar sekali di depan, tanpa perpanjangan otomatis. Harganya masih contoh dan pembayaran belum dibuka, jadi sekarang semuanya bisa dicoba gratis.',
-      el('ul', { class: 'paket' }, PAKET.map((p) => el('li', {},
-        el('h3', {}, `${p.bulan} bulan`),
-        el('p', { class: 'nominal' }, rupiah(p.harga)),
-        el('p', { class: 'kecil' }, p.bulan > 1 ? `sekitar ${rupiah(Math.round(p.harga / p.bulan / 1000) * 1000)} per bulan` : 'untuk mencoba sebulan'),
-        el('p', {}, p.cocok)))),
-      tautan('Bandingkan gratis dan langganan', '#/harga')),
+    el('section', { class: 'bagian', id: 'harga' }, lebar(
+      el('h2', {}, 'Bayar program yang kamu butuhkan.'),
+      el('p', { class: 'pengantar' }, 'PPL, CPL, IR, dan ATPL dijual sendiri-sendiri. Harganya masih contoh dan pembayaran belum dibuka, jadi sekarang semuanya bisa dicoba gratis.'),
+      daftarPaket(),
+      tautan('Lihat semua program', '#/harga'))),
     el('section', { class: 'bagian abu', id: 'tanya' }, el('div', { class: 'lebar tanya' },
       el('h2', {}, 'Yang sering ditanyakan.'),
       el('div', { class: 'tanya-jawab' }, TANYA_JAWAB.map(([q, j]) => el('details', {}, el('summary', {}, q, ikon('bawah')), el('p', {}, j)))))),
-    el('section', { class: 'bagian penutup' }, lebar(
-      el('h2', { lang: 'en' }, 'Cleared for takeoff.'),
-      el('p', { class: 'pengantar' }, 'Mulai dari satu soal. Tidak perlu daftar, tidak perlu kartu.'),
-      tautan('Coba gratis', '#/dasbor', 'tombol utama'))));
+    el('section', { class: 'penutup' },
+      foto('pujungan', 900, 1500, '100vw', { width: 1500, height: 1190, loading: 'lazy', alt: 'Pesawat perintis di airstrip Long Pujungan, Kalimantan, dikelilingi warga' }),
+      lebar(
+        el('h2', { lang: 'en' }, 'Cleared for takeoff.'),
+        el('p', { class: 'pengantar' }, 'Mulai dari satu materi atau satu soal. Tidak perlu daftar, tidak perlu kartu.'),
+        tautan('Coba gratis', '#/dasbor', 'tombol utama'))));
 
   malam(kanvas, () => {
     const jarak = pembuka.offsetHeight - innerHeight;

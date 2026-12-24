@@ -1,8 +1,8 @@
 // Semua halaman selain kuis.
 import { acak, el, ikon, paragraf, persen, pesanGalat, segmen, tanya, tautan, tombol } from './alat.js';
 import {
-  DETIK_PER_SOAL, LISENSI, NILAI_LULUS, SOAL_UJIAN, SUBJEK,
-  bank, config, kirimReview, muatReview, namaSubjek, nilai, soalUntuk, subjekUntuk,
+  DETIK_PER_SOAL, LISENSI, NILAI_LULUS, PROGRAM, SOAL_UJIAN, SUBJEK,
+  bank, config, kirimReview, muatReview, namaSubjek, nilai, programAda, soalUntuk, subjekUntuk,
 } from './data.js';
 import { cincin, entryHolding, lambang } from './gambar.js';
 import { mulai } from './kuis.js';
@@ -31,7 +31,7 @@ function hasilCari(kata) {
     cocok.length > 30 && el('p', { class: 'kecil' }, 'Menampilkan 30 soal pertama.'));
 }
 
-export function halamanBank(isi, [lisensi = 'PPL', subjek]) {
+export function halamanBank(isi, [lisensi = LISENSI.some((l) => l.kode === simpan.program()) ? simpan.program() : 'PPL', subjek]) {
   if (!LISENSI.some((l) => l.kode === lisensi)) return tidakAda(isi);
   if (subjek) return halamanSubjek(isi, lisensi, subjek);
 
@@ -48,14 +48,11 @@ export function halamanBank(isi, [lisensi = 'PPL', subjek]) {
   }));
   const area = el('div', {}, daftar);
 
-  isi.replaceChildren(halaman('Latihan soal',
+  isi.replaceChildren(halaman(`Latihan soal ${lisensi}`,
     el('p', { class: 'pengantar' }, demo()
       ? 'Pilih subjek, lalu kerjakan sesuai kecepatanmu. Versi demo ini berisi sebagian soal sebagai contoh.'
       : 'Ini bank soal lengkap di laptopmu. Yang online hanya sebagian sebagai contoh.'),
     el('div', { class: 'saring-atas' },
-      el('nav', { class: 'segmen', 'aria-label': 'Lisensi', style: `--n:${LISENSI.length};--i:${LISENSI.findIndex((l) => l.kode === lisensi)}` }, LISENSI.map((l) => el('a', {
-        href: `#/bank/${l.kode}`, 'aria-current': l.kode === lisensi ? 'page' : undefined, title: l.nama,
-      }, l.kode))),
       el('div', { class: 'cari' },
         el('input', {
           id: 'cari', type: 'search', 'aria-label': 'Cari di semua soal', placeholder: 'Cari soal, misalnya altimeter', autocomplete: 'off', enterkeyhint: 'search',
@@ -178,45 +175,54 @@ export function halamanStatistik(isi) {
         }))));
 }
 
-// ---------- Harga ----------
+// ---------- Program dan harga ----------
 
 export const PAKET = [
   { bulan: 1, harga: 99000, cocok: 'Untuk mengejar satu atau dua subjek' },
-  { bulan: 3, harga: 249000, cocok: 'Untuk persiapan PPL' },
-  { bulan: 6, harga: 449000, cocok: 'Untuk PPL lalu lanjut CPL' },
+  { bulan: 3, harga: 249000, cocok: 'Untuk satu kali persiapan ujian' },
+  { bulan: 6, harga: 449000, cocok: 'Untuk belajar bertahap' },
   { bulan: 12, harga: 799000, cocok: 'Untuk satu tahun penuh pendidikan' },
 ];
 export const rupiah = (n) => `Rp${n.toLocaleString('id-ID')}`;
 
+// Daftar program beserta isinya sekarang. Dipakai di sini dan di halaman depan.
+export const daftarProgram = () => el('ul', { class: 'grup daftar-program' }, PROGRAM.map((p) => {
+  const ada = programAda(p.kode);
+  const jumlah = p.kode === 'calon' ? '' : ada ? `${soalUntuk(p.kode).length} soal ${demo() ? 'contoh' : 'draft'}. ` : '';
+  return el('li', { class: 'baris' },
+    el('span', { class: 'nama' }, el('strong', {}, p.nama), el('small', {}, p.untuk)),
+    el('span', { class: 'isi-program' }, `${p.isi}. ${jumlah}`, p.catatan && el('small', {}, p.catatan)),
+    ada ? tautan('Coba gratis', `#/mulai/${p.kode}`) : el('span', { class: 'capaian' }, 'Menyusul'));
+}));
+
+export const daftarPaket = () => el('ul', { class: 'paket' }, PAKET.map((p) => el('li', {},
+  el('h3', {}, `${p.bulan} bulan`),
+  el('p', { class: 'nominal' }, rupiah(p.harga)),
+  el('p', { class: 'kecil' }, p.bulan > 1 ? `sekitar ${rupiah(Math.round(p.harga / p.bulan / 1000) * 1000)} per bulan` : 'untuk mencoba sebulan'),
+  el('p', {}, p.cocok))));
+
 export function halamanHarga(isi) {
   const FITUR = [
-    ['Tes Potensi Terbang', true, true],
-    ['Contoh soal di 9 subjek', true, true],
-    ['Pembahasan dan rujukan pasal', true, true],
-    ['Simulasi dengan batas waktu', true, true],
-    ['Tandai soal dan catatan pribadi', true, true],
-    ['Bank soal lengkap PPL, CPL, IR, dan ATPL', false, true],
-    ['Progres tersimpan di akun, bisa dibuka di semua perangkat', false, true],
-    ['Materi interaktif dan PDF', false, true],
-    ['Simulator holding dan intercept', false, true],
+    ['Tes Potensi Terbang dan panduan jalur jadi pilot', 'Ada', 'Ada'],
+    ['Contoh soal dengan pembahasan dan rujukan pasal', 'Ada', 'Ada'],
+    ['Simulasi dengan batas waktu', 'Ada', 'Ada'],
+    ['Bank soal lengkap sesuai programmu', 'Tidak', 'Ada'],
+    ['Materi interaktif dan PDF', 'Contoh', 'Ada'],
+    ['Progres tersimpan di akun, bisa dibuka di semua perangkat', 'Tidak', 'Menyusul'],
+    ['Simulator holding dan intercept', 'Tidak', config.holding ? 'Ada' : 'Menyusul'],
   ];
-  isi.replaceChildren(halaman('Harga',
-    el('p', { class: 'pengantar' }, 'Selama demo, semua yang ada di situs ini gratis. Harga di bawah masih contoh dan pembayaran belum dibuka.'),
-    el('section', {},
-      el('h2', {}, 'Langganan bank soal lengkap'),
-      el('table', { class: 'grup tabel-harga' },
-        el('thead', {}, el('tr', {}, el('th', { scope: 'col' }, 'Lama'), el('th', { scope: 'col', class: 'angka-kanan' }, 'Harga'))),
-        el('tbody', {}, PAKET.map((p) => el('tr', {},
-          el('th', { scope: 'row' }, `${p.bulan} bulan`, el('small', {}, p.cocok)),
-          el('td', { class: 'angka-kanan' }, rupiah(p.harga), p.bulan > 1 && el('small', {}, `sekitar ${rupiah(Math.round(p.harga / p.bulan / 1000) * 1000)} per bulan`)))))),
-      el('p', { class: 'ukur' }, 'Rencananya dibayar sekali di depan dan tidak diperpanjang otomatis.')),
-    el('section', {},
-      el('h2', {}, 'Yang gratis dan yang berlangganan'),
+  isi.replaceChildren(halaman('Program dan harga',
+    el('p', { class: 'pengantar' }, 'Tiap program dijual sendiri, jadi kamu hanya membayar yang kamu butuhkan. Pembayaran belum dibuka, dan semua yang sudah jadi bisa dicoba gratis.'),
+    el('section', {}, el('h2', {}, 'Pilih programmu'), daftarProgram()),
+    el('section', {}, el('h2', {}, 'Harga per program'),
+      el('p', { class: 'ukur' }, 'Berlaku untuk PPL, CPL, IR, dan ATPL. Angkanya masih contoh. Dibayar sekali di depan, tanpa perpanjangan otomatis.'),
+      daftarPaket(),
+      el('p', { class: 'redup' }, 'Persiapan sekolah pilot rencananya cukup dibayar sekali. Harganya belum ditentukan.')),
+    el('section', {}, el('h2', {}, 'Yang gratis dan yang berlangganan'),
       el('table', { class: 'grup tabel-fitur' },
-        el('thead', {}, el('tr', {}, ['Fitur', 'Gratis', 'Langganan'].map((t) => el('th', { scope: 'col' }, t)))),
+        el('thead', {}, el('tr', {}, ['Fitur', 'Gratis', 'Langganan'].map((x) => el('th', { scope: 'col' }, x)))),
         el('tbody', {}, FITUR.map(([nama, ...ada]) => el('tr', {}, el('th', { scope: 'row' }, nama),
-          ada.map((a) => el('td', { class: a ? '' : 'tidak' }, a && ikon('benar'), a ? 'Ada' : 'Tidak'))))))),
-    tautan('Coba gratis', '#/dasbor', 'tombol utama')));
+          ada.map((a) => el('td', { class: a === 'Ada' ? '' : 'tidak' }, a === 'Ada' && ikon('benar'), a)))))))));
 }
 
 // ---------- Holding ----------

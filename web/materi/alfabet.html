@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><title>Alfabet penerbangan</title><link rel="stylesheet" href="gaya.css"><style>table{width:100%%;border-collapse:collapse}td{padding:.8mm 0;border-bottom:.25mm solid #dcdce0}td:first-child{width:11mm;font-weight:700;font-size:12pt}td:last-child{text-align:right;color:#66666b;font-size:8.6pt}.latihan li{margin-top:2.6mm}ol{padding-left:5mm}</style></head><body>
+<header><img src="../public/logo.svg" alt="Penerbang.id"><span>Persiapan sekolah pilot</span></header>
+<h1>Alfabet penerbangan</h1>
+<p>Di radio, B, D, dan P terdengar hampir sama. Karena itu pilot di seluruh dunia mengeja dengan kata yang sama.</p>
+<div class="dua" style="margin-top:6mm"><table id="a"></table><table id="b"></table></div>
+<h2>Angka</h2>
+<p>Angka dibaca satu per satu. 240 dibaca "two four zero". Perhatikan tiga, lima, dan sembilan.</p>
+<div class="dua" style="margin-top:2mm"><table id="c"></table><table id="d"></table></div>
+<h2>Latihan</h2>
+<ol class="latihan"><li>Eja nama depanmu: <span class="garis" style="min-width:112mm"></span></li><li>Baca heading 359: <span class="garis" style="min-width:60mm"></span></li></ol>
+<footer>Sumber: kata dan pelafalan ICAO, seperti tercetak di FAA JO 7110.65CC, TBL 2-4-1. PHAK, FAA-H-8083-25C, hal. 14-23. Tanda hubung memisahkan suku kata.
+<br>Materi persiapan, bukan training resmi, dan tidak menjamin diterima di sekolah penerbangan mana pun. Belum direview instruktur.</footer>
+<script type="module">
+import { ALFABET, ANGKA } from '../public/js/dasar.js';
+const isi = (id, daftar) => { document.getElementById(id).innerHTML = daftar.map(([k, [a, b]]) => `<tr><td>${k}</td><td>${a}</td><td>${b}</td></tr>`).join(''); };
+const h = Object.entries(ALFABET); const n = ANGKA.map((x, i) => [i, x]);
+isi('a', h.slice(0, 13)); isi('b', h.slice(13)); isi('c', n.slice(0, 5)); isi('d', n.slice(5));
+</script></body></html>

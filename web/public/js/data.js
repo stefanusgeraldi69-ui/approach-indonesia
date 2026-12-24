@@ -16,12 +16,34 @@ export const SUBJEK = [
   { kode: 'RT', nama: 'Radiotelephony', isi: 'Fraseologi, call sign, distress, urgency, gagal komunikasi' },
 ];
 
+// Materi yang benar-benar membahas topik soalnya. Topik lain belum punya materi, jadi tidak ditulis di sini.
+const MATERI_TOPIK = {
+  'NA|Kompas dan variasi': ['Heading dan nomor runway', '#/dasar/heading'],
+  'PF|Gaya aerodinamika': ['Kenapa pesawat bisa terbang', '#/dasar/terbang'],
+  'PF|Stall dan spin': ['Kenapa pesawat bisa terbang', '#/dasar/terbang'],
+  'RT|Angka, huruf, dan call sign': ['Alfabet penerbangan', '#/dasar/alfabet'],
+  'AL|Lisensi, rating, dan medical': ['Jalur jadi pilot', '#/jalur'],
+  'AL|Student pilot dan solo': ['Jalur jadi pilot', '#/jalur'],
+  'AL|Syarat dan kewenangan PPL/CPL': ['Jalur jadi pilot', '#/jalur'],
+};
+export const materiUntuk = (soal) => MATERI_TOPIK[`${soal.subjek}|${soal.topik}`] ?? null;
+
 export const LISENSI = [
   { kode: 'PPL', nama: 'Private Pilot License' },
   { kode: 'CPL', nama: 'Commercial Pilot License' },
   { kode: 'IR', nama: 'Instrument Rating' },
   { kode: 'ATPL', nama: 'Airline Transport Pilot License' },
 ];
+
+// Keadaan isi tiap program ditulis apa adanya, supaya pembeli tahu yang sudah dan belum ada.
+export const PROGRAM = [
+  { kode: 'calon', nama: 'Persiapan sekolah pilot', untuk: 'Baru mau mendaftar dan belum tahu apa-apa', isi: 'Materi dasar interaktif dan PDF', catatan: 'Sebagian materinya masih ditulis.' },
+  { kode: 'PPL', nama: 'Program PPL', untuk: 'Siswa yang mengejar Private Pilot License', isi: 'Latihan soal, simulasi, dan materi' },
+  { kode: 'CPL', nama: 'Program CPL', untuk: 'Siswa yang lanjut ke Commercial Pilot License', isi: 'Latihan soal, simulasi, dan materi', catatan: 'Sebagian besar soalnya masih sama dengan PPL. Soal khusus CPL sedang ditulis.' },
+  { kode: 'IR', nama: 'Program IR', untuk: 'Pilot yang mengambil Instrument Rating', isi: 'Latihan soal, simulasi, dan materi holding', catatan: 'Soal khusus IR sedang ditulis.' },
+  { kode: 'ATPL', nama: 'Program ATPL', untuk: 'Pilot yang menyiapkan Airline Transport Pilot License', isi: 'Bank soal ATPL', catatan: 'Menyusul. Belum ada soal yang bisa dibuka.' },
+];
+export const programAda = (kode) => kode === 'calon' || soalUntuk(kode).length > 0;
 
 export const namaSubjek = (kode) => SUBJEK.find((s) => s.kode === kode)?.nama ?? kode;
 

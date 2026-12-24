@@ -1,7 +1,7 @@
 // Progres belajar, tersimpan di browser ini saja.
 
 const KUNCI = 'approach-indonesia-v1';
-const kosong = () => ({ soal: {}, tandai: [], catatan: {}, ujian: [], bakat: {}, sesi: null });
+const kosong = () => ({ soal: {}, tandai: [], catatan: {}, ujian: [], bakat: {}, materi: [], program: null, sesi: null });
 
 let data = kosong();
 try {
@@ -46,6 +46,13 @@ export function catatBakat(id, skor) {
   data.bakat[id] = { terakhir: skor, terbaik: Math.max(skor, data.bakat[id]?.terbaik ?? 0) };
   tulis();
 }
+
+// Program yang dipilih: "calon" untuk calon siswa, atau kode lisensi untuk siswa pilot.
+export const program = () => data.program;
+export function pilihProgram(kode) { data.program = kode; tulis(); }
+
+export const materiDibuka = (id) => data.materi.includes(id);
+export function bukaMateri(id) { if (!materiDibuka(id)) { data.materi = [...data.materi, id]; tulis(); } }
 
 export const adaProgres = () => Object.keys(data.soal).length > 0 || data.ujian.length > 0;
 export function hapusSemua() { data = kosong(); tulis(); }

@@ -1,8 +1,11 @@
 import { el, ikon, pesanGalat } from './alat.js';
-import { halamanDasbor, halamanMasuk, halamanMateri, halamanSimulasi } from './dasbor.js';
-import { config, muat } from './data.js';
+import { halamanDasbor, halamanMasuk, halamanMateri, halamanPilih, halamanSimulasi } from './dasbor.js';
+import { halamanDasar, halamanPersiapan } from './dasar.js';
+import { PROGRAM, config, muat, programAda } from './data.js';
 import { halamanDepan } from './depan.js';
 import * as h from './halaman.js';
+import { halamanJalur } from './jalur.js';
+import * as simpan from './simpan.js';
 import { halamanKuis, tinggalkanKuis } from './kuis.js';
 import { halamanTes } from './tes.js';
 
@@ -11,13 +14,17 @@ const menu = document.getElementById('menu');
 const menuApp = document.getElementById('menu-app');
 const tombolMenu = document.getElementById('tombol-menu');
 
-// Judul, halaman, dan ruangnya: "umum" untuk pengunjung, "belajar" untuk dasbor.
+// Judul, halaman, dan ruangnya: "umum" untuk pengunjung, "belajar" untuk dasbor, null kalau mengikuti asalnya.
 const RUTE = {
   '': ['Your aviation journey starts here', halamanDepan, 'umum'],
   masuk: ['Masuk', halamanMasuk, 'umum'],
   harga: ['Harga', h.halamanHarga, 'umum'],
   tes: ['Tes Potensi Terbang', halamanTes, 'umum'],
+  persiapan: ['Persiapan sekolah pilot', halamanPersiapan, 'umum'],
+  jalur: ['Jalur jadi pilot', halamanJalur, null],
   dasbor: ['Dasbor', halamanDasbor, 'belajar'],
+  pilih: ['Pilih program', halamanPilih, 'belajar'],
+  dasar: ['Persiapan sekolah pilot', halamanDasar, 'belajar'],
   materi: ['Materi', halamanMateri, 'belajar'],
   holding: ['Holding pattern', h.halamanHolding, 'belajar'],
   bank: ['Latihan soal', h.halamanBank, 'belajar'],
@@ -26,9 +33,12 @@ const RUTE = {
   statistik: ['Statistik', h.halamanStatistik, 'belajar'],
   review: ['Review soal', h.halamanReview, 'belajar'],
 };
-const MENU_APP = [['dasbor', 'rumah', 'Dasbor'], ['materi', 'buku', 'Materi'], ['bank', 'daftar', 'Latihan soal'], ['simulasi', 'jam', 'Simulasi ujian'], ['statistik', 'grafik', 'Statistik'], ['tes', 'bidik', 'Tes potensi']];
+const MENU_APP = {
+  calon: [['dasbor', 'rumah', 'Dasbor'], ['dasar', 'buku', 'Materi dasar'], ['jalur', 'sayap', 'Jalur jadi pilot']],
+  siswa: [['dasbor', 'rumah', 'Dasbor'], ['materi', 'buku', 'Materi'], ['bank', 'daftar', 'Latihan soal'], ['simulasi', 'jam', 'Simulasi ujian'], ['statistik', 'grafik', 'Statistik']],
+};
 const INDUK = { holding: 'materi' };
-// Tes terbuka untuk umum, tapi tetap di ruang belajar kalau dibuka dari sana.
+const MATERI = ['dasar', 'holding', 'jalur'];
 let ruang = 'umum';
 
 const tutupMenu = () => { menu.classList.remove('terbuka'); tombolMenu.setAttribute('aria-expanded', 'false'); };
@@ -36,9 +46,16 @@ const tutupMenu = () => { menu.classList.remove('terbuka'); tombolMenu.setAttrib
 function buka(pertama = false) {
   const [nama, ...bagian] = location.hash.replace(/^#\/?/, '').split('/').filter(Boolean);
   const [judul, halaman, ruangRute] = RUTE[nama ?? ''] ?? ['Halaman tidak ada', h.tidakAda, ruang];
+  // #/mulai/PPL: catat programnya, lalu buka dasbornya.
+  if (nama === 'mulai') {
+    if (PROGRAM.some((p) => p.kode === bagian[0]) && programAda(bagian[0])) simpan.pilihProgram(bagian[0]);
+    location.replace('#/dasbor');
+    return;
+  }
   tinggalkanKuis();
+  pasangMenu();
   document.body.classList.remove('di-atas-malam');
-  if (nama !== 'tes') ruang = ruangRute;
+  ruang = ruangRute ?? ruang;
   document.body.dataset.ruang = ruang;
   pasangTema();
   tutupMenu();
@@ -48,19 +65,26 @@ function buka(pertama = false) {
     else a.removeAttribute('aria-current');
   }
   halaman(isi, bagian);
+  // Datang dari soal yang salah: beri jalan kembali ke soal itu.
+  if (nama === 'kuis') sessionStorage.removeItem('dari-kuis');
+  else if (MATERI.includes(nama) && sessionStorage.getItem('dari-kuis') && simpan.ambilSesi()) {
+    isi.append(el('div', { class: 'bilah kembali-kuis' }, el('div', { class: 'lebar' }, el('p', {}, 'Kamu sedang membaca materi dari soal yang salah.'), el('a', { class: 'tombol utama', href: '#/kuis' }, 'Kembali ke soal'))));
+  }
   window.scrollTo(0, 0);
   if (!pertama) isi.focus({ preventScroll: true });
 }
 
 const bawah = menuApp.querySelector('.bawah');
-bawah.before(...MENU_APP.map(([rute, gambar, nama]) => el('a', { href: `#/${rute}` }, ikon(gambar), nama)));
+const utama = el('div', { class: 'atas-menu' });
+bawah.before(utama);
+bawah.prepend(el('a', { href: '#/pilih' }, ikon('daftar'), 'Ganti program'));
+// Isi menu mengikuti program yang dipilih. Sebelum memilih, menunya kosong.
+function pasangMenu() {
+  const kode = simpan.program();
+  const daftar = kode ? MENU_APP[kode === 'calon' ? 'calon' : 'siswa'] : [];
+  utama.replaceChildren(...daftar.map(([rute, gambar, nama]) => el('a', { href: `#/${rute}` }, ikon(gambar), nama)));
+}
 bawah.append(el('a', { href: '#/' }, ikon('keluar'), 'Halaman depan'));
-
-// Menu yang menuju bagian tertentu di halaman depan.
-menu.addEventListener('click', (e) => {
-  const ke = e.target.closest('[data-ke]')?.dataset.ke;
-  if (ke) setTimeout(() => document.getElementById(ke)?.scrollIntoView({ behavior: 'smooth' }), location.hash === '#/' || !location.hash ? 0 : 120);
-});
 
 // Tema bisa dipilih di ruang belajar saja. Halaman umum selalu gelap.
 const tombolTema = document.querySelector('.tombol-tema');
