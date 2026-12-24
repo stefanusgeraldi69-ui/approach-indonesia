@@ -2,8 +2,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
-  bearingKe, bedaSudut, cdi, entry, holdingUntukAngin, intercept, jarak, kecepatanDarat, koreksiAngin,
-  lajuBelok, langkah, norm, polaNominal, posisiDari, radialDari, radiusBelok, relativeBearing, toFrom, bankUntuk,
+  bearingKe, bedaSudut, cdi, diCourse, entry, holdingUntukAngin, intercept, jarak, kecepatanDarat, koreksiAngin, lajuBelok,
+  langkah, norm, polaAngin, polaNominal, posisiDari, radialDari, radiusBelok, relativeBearing, saatnyaBelok, toFrom, bankUntuk,
 } from './public/holding/hitung.js';
 import { buatPenilaiIntercept, ulasHolding } from './public/holding/ulasan.js';
 
@@ -53,6 +53,11 @@ test('sektor ikut berputar bersama inbound course', () => {
   for (const belok of ['R', 'L']) for (let arah = 1; arah < 360; arah += 7) for (const course of [37, 90, 250]) {
     assert.equal(entry(course, belok, course + arah).jenis, entry(0, belok, arah).jenis);
   }
+});
+
+test('tepat di garis batas: direct didahulukan, lalu teardrop', () => {
+  assert.deepEqual([110, 180, 290].map((a) => entry(0, 'R', a).jenis), ['direct', 'teardrop', 'direct']);
+  assert.deepEqual([250, 180, 70].map((a) => entry(0, 'L', a).jenis), ['direct', 'teardrop', 'direct']);
 });
 
 test('di dekat batas sektor, entry tetangganya ikut disebut', () => {
@@ -185,15 +190,17 @@ test('pola tanpa angin adalah racetrack: outbound 60 detik di sisi holding', () 
 });
 
 test('hitungan holding untuk angin menutup kembali di fix dengan inbound tepat 60 atau 90 detik', () => {
-  for (const belok of ['R', 'L']) for (const kaki of [60, 90]) for (const dari of [0, 60, 130, 200, 290]) {
+  for (const [tas, bank] of [[110, 30], [230, 25]]) for (const belok of ['R', 'L']) for (const kaki of [60, 90]) for (const dari of [0, 60, 130, 200, 290]) {
     const angin = { dari, laju: 20 };
-    const h = holdingUntukAngin({ course: 40, belok, tas: 110, bank: 30, kaki, angin });
-    let s = { x: 0, y: 0, hdg: h.headingInbound, sisa: 0, tas: 110, bank: 30, t: 0 };
+    const h = holdingUntukAngin({ course: 40, belok, tas, bank, kaki, angin });
+    let s = { x: 0, y: 0, hdg: h.headingInbound, sisa: 0, tas, bank, t: 0 };
     const terbang = (detik) => { for (let i = 0; i < Math.round(detik * 100); i++) s = langkah(s, angin, 0.01); };
     const arah = belok === 'R' ? 1 : -1;
-    const belokKe = (tujuan) => { s.sisa = arah * norm(arah * (tujuan - s.hdg)); terbang(Math.abs(s.sisa) / 3 + 0.01); };
+    const belokKe = (tujuan) => { s.sisa = arah * norm(arah * (tujuan - s.hdg)); terbang(Math.abs(s.sisa) / lajuBelok(tas, bank) + 0.01); };
     belokKe(h.headingOutbound); terbang(h.detikOutbound); belokKe(h.headingInbound); terbang(kaki);
-    dekat(jarak(s, ASAL), 0, 0.02, `${belok} angin ${dari}`);
+    dekat(jarak(s, ASAL), 0, 0.03, `${tas} kt ${belok} angin ${dari}`);
+    const pola = polaAngin({ course: 40, belok, tas, bank, kaki, angin });
+    dekat(jarak(pola.at(-1), ASAL), 0, 1e-6, 'polaAngin menutup');
   }
 });
 
@@ -201,6 +208,55 @@ test('tanpa angin, hitungannya kembali ke heading outbound dan 60 detik', () => 
   const h = holdingUntukAngin({ course: 90, belok: 'R', tas: 100, bank: 30, kaki: 60, angin: TENANG });
   dekat(h.headingOutbound, 270, 1e-6);
   dekat(h.detikOutbound, 60, 1e-6);
+});
+
+// Waktu outbound yang disarankan harus dihitung dari atas fix atau abeam, sama dengan cara siswa menghitungnya (IFH 10-12).
+test('waktu outbound dari abeam cocok dengan yang diukur ulasan', () => {
+  for (const belok of ['R', 'L']) for (const angin of [TENANG, { dari: 0, laju: 20 }, { dari: 180, laju: 20 }, { dari: 270, laju: 20 }, { dari: 90, laju: 20 }]) {
+    const setelan = { course: 0, belok, tas: 100, bank: 30, kaki: 60, angin };
+    const h = holdingUntukAngin(setelan);
+    const k = belok === 'R' ? 1 : -1;
+    let s = { x: 0, y: 0, hdg: h.headingInbound, sisa: 0, tas: 100, bank: 30, t: 0 };
+    s = { ...s, ...posisiDari(ASAL, 180, 2) };
+    const jejak = [];
+    const maju = (selesai) => { do { s = langkah(s, angin, 0.1); jejak.push({ t: s.t, x: s.x, y: s.y, hdg: s.hdg, belok: Math.sign(s.sisa) }); } while (!selesai()); };
+    const belokKe = (tujuan) => { s.sisa = k * norm(k * (tujuan - s.hdg)); };
+    maju(() => s.y >= 0);
+    for (let i = 0; i < 2; i++) {
+      belokKe(h.headingOutbound);
+      maju(() => s.y < 0 && Math.abs(bedaSudut(s.hdg, 180)) < 90);
+      const abeam = s.t;
+      maju(() => s.sisa === 0 && s.t - abeam >= h.detikDariAbeam);
+      belokKe(h.headingInbound);
+      maju(() => s.y >= 0);
+    }
+    const ket = `${belok} angin ${angin.dari}/${angin.laju}`;
+    for (const p of ulasHolding(jejak, setelan).putaran) {
+      dekat(p.inbound, 60, 2, `inbound ${ket}`);
+      dekat(p.outbound, h.detikDariAbeam, 1, `outbound ${ket}`);
+      dekat(p.diFix, 0, 0.05, `di fix ${ket}`);
+    }
+  }
+  const h = holdingUntukAngin({ course: 0, belok: 'R', tas: 100, bank: 30, kaki: 60, angin: { dari: 0, laju: 20 } });
+  dekat(h.detikDariAbeam, 30, 1);
+  assert.equal(h.abeamSaatBelok, true);
+  assert.ok(h.rbAbeam > 105, `RB abeam ${h.rbAbeam}`);
+});
+
+test('RB saat abeam: 090 untuk belok kanan dan 270 untuk belok kiri tanpa angin', () => {
+  for (const [belok, rb] of [['R', 90], ['L', 270]]) {
+    const h = holdingUntukAngin({ course: 200, belok, tas: 100, bank: 30, kaki: 60, angin: TENANG });
+    dekat(h.rbAbeam, rb, 1);
+    dekat(h.detikDariAbeam, 60, 0.5);
+    assert.equal(h.abeamSaatBelok, false);
+  }
+});
+
+test('angin yang membuat pola mustahil tidak diberi heading outbound', () => {
+  for (const [tas, laju] of [[70, 25], [100, 35], [90, 30], [70, 30]]) {
+    assert.equal(holdingUntukAngin({ course: 0, belok: 'R', tas, bank: 30, kaki: 60, angin: { dari: 0, laju } }), null, `${tas} kt, angin ${laju}`);
+  }
+  assert.equal(holdingUntukAngin({ course: 0, belok: 'R', tas: 80, bank: 30, kaki: 60, angin: { dari: 20, laju: 25 } }), null);
 });
 
 // ---------- Intercept (IFH 9-8 dan 9-14) ----------
@@ -221,12 +277,18 @@ test('intercept NDB memakai contoh IFH: QDM 355 dengan RB 40, heading 075', () =
   const r = intercept({ posisi, course: 355, arah: 'inbound', sudut: null });
   dekat(r.heading, 75, 1e-9);
   dekat(r.rbTercapai, 280, 1e-9);
+  assert.equal(r.sisi, 'right');
+  // Belok dimulai sedikit sebelumnya, saat jarum belum sampai 280.
+  assert.ok(r.lead > 0 && r.lead < 10, `lead ${r.lead}`);
+  dekat(r.rbMulai, 280 + r.lead, 1e-9);
 });
 
 test('intercept outbound berbelok ke sisi course, dan RB dibaca dari 180', () => {
   const r = intercept({ posisi: posisiDari(ASAL, 20, 5), course: 0, arah: 'outbound', sudut: 30 });
   assert.equal(r.heading, 330);
   assert.equal(r.rbTercapai, 210);
+  assert.equal(r.sisi, 'left');
+  dekat(r.rbMulai, 210 + r.lead, 1e-9);
   assert.equal(r.mungkin, true);
 });
 
@@ -235,6 +297,34 @@ test('sudut dibatasi 20 sampai 90, dan intercept yang mustahil dikenali', () => 
   assert.equal(intercept({ posisi: posisiDari(ASAL, 240, 9), course: 0, arah: 'inbound', sudut: null }).sudut, 90);
   assert.equal(intercept({ posisi: posisiDari(ASAL, 230, 9), course: 0, arah: 'inbound', sudut: 30 }).mungkin, false);
   assert.equal(intercept({ posisi: posisiDari(ASAL, 20, 9), course: 0, arah: 'inbound', sudut: 45 }).mungkin, false);
+});
+
+test('intercept memperhitungkan angin: hanyut menjauh berarti course tidak tercapai', () => {
+  const p = { posisi: posisiDari(ASAL, 200, 9), course: 0, arah: 'inbound', sudut: 20, tas: 80, bank: 30 };
+  assert.equal(intercept({ ...p, angin: TENANG }).mungkin, true);
+  assert.equal(intercept({ ...p, angin: { dari: 90, laju: 35 } }).mungkin, false);
+});
+
+test('diCourse: dekat garis, di sisi stasiun yang benar', () => {
+  const cek = (radial, nm, arah) => diCourse(posisiDari(ASAL, radial, nm), 0, arah, 2);
+  assert.equal(cek(181, 5, 'inbound'), true);
+  assert.equal(cek(181, 5, 'outbound'), false);
+  assert.equal(cek(1, 5, 'outbound'), true);
+  assert.equal(cek(183, 5, 'inbound'), false);
+  assert.equal(cek(182, 15, 'inbound'), false, 'dua derajat di 15 NM masih setengah mil dari garis');
+});
+
+test('aba-aba belok datang tepat waktu, dengan atau tanpa angin', () => {
+  for (const arahAngin of [90, 270, 180]) for (const sudut of [30, 60, 90]) for (const laju of [0, 25]) {
+    const angin = { dari: arahAngin, laju };
+    const tujuan = koreksiAngin(0, 100, angin).heading;
+    let s = { ...posisiDari(ASAL, 215, 12), hdg: sudut, sisa: 0, tas: 100, bank: 30, t: 0 };
+    assert.equal(saatnyaBelok(s, 0, angin), false);
+    for (let i = 0; i < 30000 && !saatnyaBelok(s, 0, angin); i++) s = langkah(s, angin, 0.1);
+    s.sisa = bedaSudut(tujuan, s.hdg);
+    while (s.sisa) s = langkah(s, angin, 0.1);
+    dekat(s.x, 0, 0.03, `sudut ${sudut} angin ${arahAngin}/${laju}`);
+  }
 });
 
 // ---------- Ulasan ----------
@@ -296,7 +386,7 @@ test('ulasan mengukur waktu inbound dan outbound', () => {
   const { putaran } = ulasHolding(terbangkan('direct', { ...setelan, radial: 180 }), setelan);
   assert.equal(putaran.length, 3);
   for (const p of putaran) { dekat(p.outbound, 60, 2, 'outbound'); dekat(p.inbound, 60, 3, 'inbound'); }
-  for (const p of putaran) dekat(p.simpanganMaks, 0, 0.1, 'simpangan');
+  for (const p of putaran) { dekat(p.rollout, 0, 0.1, 'rollout'); dekat(p.diFix, 0, 0.1, 'di fix'); assert.equal(p.arahSalah, false); }
 });
 
 test('belok sedikit sebelum fix tidak membuat outbound dihitung sejak tiba', () => {
@@ -317,6 +407,71 @@ test('headwind inbound membuat inbound lebih lama', () => {
   const setelan = { course: 0, belok: 'R', tas: 100, bank: 30, kaki: 60, angin: { dari: 0, laju: 20 } };
   const { putaran } = ulasHolding(terbangkan('direct', { ...setelan, radial: 180 }), setelan);
   assert.ok(putaran[1].inbound > 75, `inbound ${putaran[1].inbound}`);
+});
+
+test('holding yang diterbangkan ke arah salah dikenali', () => {
+  // Diminta belok kanan, diterbangkan belok kiri. Datang dari tiga arah.
+  const setelan = { course: 0, belok: 'R', tas: 100, bank: 30, kaki: 60, angin: TENANG };
+  for (const radial of [180, 45, 330]) {
+    const p = pilot({ ...setelan, belok: 'L', radial });
+    p.hdg = norm(radial + 180);
+    p.keFix();
+    for (let i = 0; i < 3; i++) { p.belokKe(180, -1); p.maju((t) => t >= 60); p.belokKe(0, -1); p.keFix(); }
+    const hasil = ulasHolding(p.jejak, setelan);
+    assert.equal(hasil.putaran.at(-1).arahSalah, true, `radial ${radial}`);
+    if (radial === 180) assert.equal(hasil.entryDiterbangkan, null);
+  }
+});
+
+test('entry yang benar tidak dituduh salah arah', () => {
+  for (const [jenis, belok, radial] of [['direct', 'R', 180], ['teardrop', 'R', 330], ['parallel', 'R', 45], ['parallel', 'L', 315]]) {
+    const setelan = { course: 0, belok, tas: 100, bank: 30, kaki: 60, angin: TENANG };
+    assert.ok(ulasHolding(terbangkan(jenis, { ...setelan, radial }), setelan).putaran.every((p) => !p.arahSalah), `${jenis} ${belok}`);
+  }
+});
+
+test('teardrop yang terlambat dimulai tetap dikenali sebagai teardrop', () => {
+  const setelan = { course: 0, belok: 'R', tas: 100, bank: 30, kaki: 60, angin: TENANG };
+  const p = pilot({ ...setelan, radial: 346 });
+  p.hdg = 166;
+  p.keFix(); p.maju((t) => t >= 6);
+  p.belokKe(150); p.maju((t) => t >= 60); p.belokKe(0, 1); p.keFix();
+  assert.equal(ulasHolding(p.jejak, setelan).entryDiterbangkan, 'teardrop');
+});
+
+test('direct dengan koreksi angin besar tidak bisa dibedakan dari teardrop, jadi keduanya disebut', () => {
+  const setelan = { course: 0, belok: 'L', tas: 100, bank: 30, kaki: 60, angin: { dari: 270, laju: 20 } };
+  const p = pilot({ ...setelan, radial: 81 });
+  p.hdg = 261;
+  p.keFix();
+  p.belokKe(holdingUntukAngin(setelan).headingOutbound, -1); p.maju((t) => t >= 60); p.belokKe(0, -1); p.keFix();
+  assert.ok(ulasHolding(p.jejak, setelan).entryMungkin.includes('direct'));
+});
+
+test('rollout: positif di sisi holding, negatif kalau melewati course', () => {
+  for (const [belok, k] of [['R', 1], ['L', -1]]) for (const geser of [0.5, -0.5]) {
+    const setelan = { course: 0, belok, tas: 100, bank: 30, kaki: 60, angin: TENANG };
+    const p = pilot({ ...setelan, radial: 180 });
+    p.keFix(); p.belokKe(180, k); p.maju((t) => t >= 60);
+    p.s.x += geser * k;
+    p.belokKe(0, k); p.maju(() => p.s.y > 0.1);
+    dekat(ulasHolding(p.jejak, setelan).putaran[0].rollout, geser, 0.1, belok);
+  }
+});
+
+test('jeda sebentar di tengah belokan inbound tidak memulai hitungan inbound', () => {
+  const setelan = { course: 0, belok: 'R', tas: 100, bank: 30, kaki: 60, angin: TENANG };
+  const p = pilot({ ...setelan, radial: 180 });
+  p.keFix(); p.belokKe(180, 1); p.maju((t) => t >= 60); p.belokKe(310, 1); p.maju((t) => t >= 1); p.belokKe(0, 1); p.keFix(); p.maju((t) => t >= 2);
+  dekat(ulasHolding(p.jejak, setelan).putaran[0].inbound, 60, 4);
+});
+
+test('berputar-putar di fix tidak dihitung sebagai putaran', () => {
+  const setelan = { course: 0, belok: 'R', tas: 100, bank: 30, kaki: 60, angin: TENANG };
+  const p = pilot({ ...setelan, radial: 180 });
+  p.keFix(); p.s.y = 0.1;
+  for (let i = 0; i < 4; i++) { p.belokKe(180, 1); p.belokKe(0, 1); }
+  assert.ok(ulasHolding(p.jejak, setelan).putaran.every((q) => q.outbound >= 10));
 });
 
 test('ulasan kosong kalau fix belum pernah dilewati', () => {
@@ -349,4 +504,33 @@ test('intercept: menyeberang tanpa belok tercatat sebagai overshoot, bukan terta
   for (let i = 0; i < 2000; i++) { s = langkah(s, TENANG, 0.1); hasil = nilai({ t: s.t, x: s.x, y: s.y, track: s.hdg }); }
   assert.equal(hasil.tertangkap, null);
   assert.ok(hasil.lewat > 0.5);
+});
+
+test('intercept: terbang sejajar tanpa berbuat apa-apa bukan intercept', () => {
+  const nilai = buatPenilaiIntercept({ course: 0, arah: 'outbound', toleransi: 5 });
+  let s = { ...posisiDari(ASAL, 10, 4), hdg: 0, sisa: 0, tas: 100, bank: 30, t: 0 };
+  let hasil;
+  for (let i = 0; i < 6000; i++) { s = langkah(s, TENANG, 0.1); hasil = nilai({ t: s.t, x: s.x, y: s.y, track: s.hdg }); }
+  assert.equal(hasil.tertangkap, null);
+});
+
+test('intercept outbound tertangkap, lalu penyimpangan sesudahnya terlihat', () => {
+  const nilai = buatPenilaiIntercept({ course: 0, arah: 'outbound', toleransi: 2 });
+  const di = (t, x, y, track = 0) => nilai({ t, x, y, track });
+  assert.equal(di(0, 0.05, 5).tertangkap, null);
+  assert.equal(di(4, 0.05, 5.1).tertangkap, null, 'belum lima detik');
+  assert.equal(di(5, 0.05, 5.2).tertangkap.t, 0);
+  assert.equal(di(6, 0.05, 5.3).diCourse, true);
+  const hasil = di(60, 0.8, 6);
+  assert.equal(hasil.diCourse, false);
+  dekat(hasil.simpanganSetelah, 7.6, 0.1);
+});
+
+test('intercept: di luar toleransi atau track belum sejajar tidak dihitung', () => {
+  for (const [x, track] of [[0.25, 0], [0.05, 20]]) {
+    const nilai = buatPenilaiIntercept({ course: 0, arah: 'outbound', toleransi: 2 });
+    let hasil;
+    for (let t = 0; t < 20; t++) hasil = nilai({ t, x, y: 5, track });
+    assert.equal(hasil.tertangkap, null, `x ${x} track ${track}`);
+  }
 });

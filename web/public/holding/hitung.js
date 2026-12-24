@@ -5,7 +5,11 @@
 const RAD = Math.PI / 180;
 export const STANDARD_RATE = 3;       // derajat per detik, IFH 10-12
 export const CDI_PENUH = 12;          // jarum mentok, IFH 9-11
-export const ZONA_BATAS = 5;          // derajat, pilihan simulator ini, bukan dari IFH
+// Tiga batas berikut pilihan simulator ini, bukan dari IFH. Ditulis juga di help.html.
+export const ZONA_BATAS = 5;          // derajat dari garis sektor
+export const KOREKSI_MAKS = 60;       // derajat koreksi outbound; lebih dari ini polanya tidak lagi berbentuk holding
+export const LINTANG_COURSE = 0.3;    // NM dari garis course yang masih disebut di course
+const TENANG = { dari: 0, laju: 0 };
 
 export const norm = (a) => ((a % 360) + 360) % 360;
 /** Selisih terpendek a - b, antara -180 dan 180. Positif berarti a searah jarum jam dari b. */
@@ -94,6 +98,8 @@ export function langkah(s, angin, dt) {
 // ---------- Holding ----------
 
 export const arahBelok = (belok) => (belok === 'R' ? 1 : -1);
+/** Derajat belokan dari satu heading ke heading lain, searah belok. Positif ke kanan. */
+const belokKe = (dari, ke, belok) => arahBelok(belok) * norm(arahBelok(belok) * (ke - dari));
 
 /**
  * Entry menurut IFH 10-12, Figure 10-6. arah = arah terbang menuju fix.
@@ -133,13 +139,14 @@ export function lintasan(awal, perintah, angin) {
 /** Racetrack tanpa angin, dimulai dan berakhir di fix. */
 export function polaNominal({ course, belok, tas, bank, kaki }) {
   const k = 180 * arahBelok(belok);
-  return lintasan({ x: 0, y: 0, hdg: course, tas, bank }, [[k, kaki], [k, kaki]], { dari: 0, laju: 0 });
+  return lintasan({ x: 0, y: 0, hdg: course, tas, bank }, [[k, kaki], [k, kaki]], TENANG);
 }
 
 /**
  * Heading dan waktu outbound supaya pola menutup di fix dengan inbound selama `kaki` detik.
  * Dua belokannya berjumlah 360 derajat, jadi tanpa angin saling meniadakan. Yang tersisa hanya
  * hanyutnya angin selama berbelok dan kaki inbound; outbound harus membayar keduanya.
+ * null kalau anginnya terlalu kuat untuk pola yang wajar.
  */
 export function holdingUntukAngin({ course, belok, tas, bank, kaki, angin }) {
   const masuk = koreksiAngin(course, tas, angin);
@@ -152,10 +159,21 @@ export function holdingUntukAngin({ course, belok, tas, bank, kaki, angin }) {
   const [a, b, c] = [d.x ** 2 + d.y ** 2, d.x * w.x + d.y * w.y, w.x ** 2 + w.y ** 2 - tas ** 2];
   if (a < 1e-6 || c >= 0) return null;
   const q = (b + Math.sqrt(b * b - a * c)) / a;
+  const headingOutbound = arahVektor({ x: d.x * q - w.x, y: d.y * q - w.y });
+  if (Math.abs(bedaSudut(headingOutbound, course + 180)) > KOREKSI_MAKS) return null;
+
+  // Siswa menghitung waktu dari abeam, bukan dari roll-out (IFH 10-12). Terbangkan belokannya untuk mencari abeam.
+  const putar = belokKe(masuk.heading, headingOutbound, belok);
+  const lamaBelok = Math.abs(putar) / lajuBelok(tas, bank);
+  let s = { x: 0, y: 0, hdg: masuk.heading, sisa: putar, tas, bank, t: 0 };
+  do s = langkah(s, angin, 0.1);
+  while (s.t < 600 && !(terhadapCourse(s, course).maju < 0 && Math.abs(bedaSudut(s.hdg, course + 180)) < 90));
   return {
-    headingInbound: masuk.heading, wcaInbound: masuk.wca,
-    headingOutbound: arahVektor({ x: d.x * q - w.x, y: d.y * q - w.y }),
-    detikOutbound: 1 / q,
+    headingInbound: masuk.heading, wcaInbound: masuk.wca, headingOutbound,
+    detikOutbound: 1 / q,                          // sejak roll-out, untuk menggambar pola
+    detikDariAbeam: lamaBelok + 1 / q - s.t,       // sejak abeam, untuk siswa
+    rbAbeam: relativeBearing(s.hdg, bearingKe(s, { x: 0, y: 0 })),
+    abeamSaatBelok: s.t < lamaBelok - 2,
   };
 }
 
@@ -164,33 +182,54 @@ export function polaAngin(setelan) {
   const h = holdingUntukAngin(setelan);
   if (!h) return null;
   const k = arahBelok(setelan.belok);
-  const keluar = k * norm(k * (h.headingOutbound - h.headingInbound));
+  const keluar = belokKe(h.headingInbound, h.headingOutbound, setelan.belok);
   return lintasan({ x: 0, y: 0, hdg: h.headingInbound, tas: setelan.tas, bank: setelan.bank },
     [[keluar, h.detikOutbound], [k * 360 - keluar, setelan.kaki]], setelan.angin);
 }
 
 // ---------- Intercept ----------
 
+/** Di course: simpangannya dalam toleransi, dekat garisnya, dan di sisi stasiun yang benar. */
+export function diCourse(posisi, course, arah, toleransi) {
+  const radial = radialDari(posisi, { x: 0, y: 0 });
+  return Math.abs(bedaSudut(radial, arah === 'inbound' ? course + 180 : course)) <= toleransi
+    && Math.abs(terhadapCourse(posisi, course).kanan) <= LINTANG_COURSE;
+}
+
+/** Keadaan sesudah berbelok dari heading sekarang ke heading yang menahan course, termasuk hanyutnya. */
+function sesudahBelok(s, course, angin) {
+  const sisa = bedaSudut(koreksiAngin(course, s.tas, angin)?.heading ?? course, s.hdg);
+  return langkah({ ...s, sisa }, angin, Math.abs(sisa) / lajuBelok(s.tas, s.bank));
+}
+/** Benar kalau belokan yang dimulai sekarang selesai tepat di garis course, atau sudah melewatinya. */
+export function saatnyaBelok(s, course, angin) {
+  const kini = terhadapCourse(s, course).kanan;
+  return kini * terhadapCourse(sesudahBelok(s, course, angin), course).kanan <= 0;
+}
+
 /**
  * Heading intercept menuju course lewat stasiun di (0,0). sudut null = gandakan selisihnya,
- * paling kecil 20 dan paling besar 90 (IFH 9-14). Belum memperhitungkan angin.
+ * paling kecil 20 dan paling besar 90 (IFH 9-14). lead = derajat sebelum course saat belokan harus dimulai.
  */
-export function intercept({ posisi, course, arah, sudut }) {
+export function intercept({ posisi, course, arah, sudut, tas = 100, bank = 30, angin = TENANG }) {
   const masuk = arah === 'inbound';
   const radial = radialDari(posisi, { x: 0, y: 0 });
-  const beda = bedaSudut(masuk ? radial + 180 : radial, course);
-  const selisih = Math.abs(beda);
-  const pakai = sudut ?? Math.min(90, Math.max(20, 2 * selisih));
+  const selisih = Math.abs(bedaSudut(masuk ? radial + 180 : radial, course));
+  const pakai = sudut ?? Math.min(90, Math.max(20, 2 * Math.round(selisih)));
   const { maju, kanan } = terhadapCourse(posisi, course);
   const sisi = kanan > 0 ? -1 : 1; // belok ke arah garis course
   const heading = norm(course + sisi * pakai);
-  const memotong = maju + Math.abs(kanan) / Math.tan(pakai * RAD);
+
+  const { gs, track } = kecepatanDarat(heading, tas, angin);
+  const laju = terhadapCourse(vektor(track, gs), course);
+  const mendekat = laju.kanan * sisi > 1e-6;
+  const memotong = mendekat ? maju + (Math.abs(kanan) * laju.maju) / Math.abs(laju.kanan) : NaN;
+  const geser = sisi * terhadapCourse(sesudahBelok({ x: 0, y: 0, hdg: heading, tas, bank }, course, angin), course).kanan;
+  const lead = mendekat ? Math.atan2(Math.max(0, geser), Math.abs(memotong)) / RAD : 0;
+  const rbTercapai = relativeBearing(heading, masuk ? course : course + 180);
   return {
-    selisih, sudut: pakai, heading, sisi: sisi > 0 ? 'right' : 'left',
-    rbTercapai: relativeBearing(heading, masuk ? course : course + 180),
+    selisih, sudut: pakai, heading, sisi: sisi > 0 ? 'right' : 'left', maju, memotong, lead,
+    rbTercapai, rbMulai: norm(rbTercapai + (masuk ? sisi : -sisi) * lead),
     mungkin: masuk ? memotong < 0 : memotong > 0,
   };
 }
-
-/** Jarak ke garis course saat belokan harus dimulai supaya tidak overshoot (tanpa angin). */
-export const jarakMulaiBelok = (tas, bank, sudut) => radiusBelok(tas, bank) * (1 - Math.cos(sudut * RAD));

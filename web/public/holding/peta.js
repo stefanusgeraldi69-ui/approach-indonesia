@@ -42,7 +42,7 @@ export function buatPeta(canvas) {
     const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
     const tuju = {
       x: (x0 + x1) / 2, y: (y0 + y1) / 2,
-      skala: Math.min((lebar - 110) / Math.max(x1 - x0, 3), (tinggi - 90) / Math.max(y1 - y0, 3), 130) * zoom,
+      skala: Math.min((lebar - 110) / Math.max(x1 - x0, 3), (tinggi - 120) / Math.max(y1 - y0, 3), 130) * zoom,
     };
     if (!pandang || langsung) { pandang = tuju; return; }
     for (const k of ['x', 'y', 'skala']) pandang[k] += (tuju[k] - pandang[k]) * 0.08;
@@ -55,13 +55,18 @@ export function buatPeta(canvas) {
     const langkahNm = [1, 2, 5, 10, 20].find((n) => n * pandang.skala >= 70) ?? 50;
     const [x, y] = px(ASAL);
     const terjauh = Math.hypot(lebar, tinggi) / pandang.skala + Math.hypot(pandang.x, pandang.y);
+    const cincin = [];
     for (let r = langkahNm; r < terjauh; r += langkahNm) {
       c.beginPath(); c.arc(x, y, r * pandang.skala, 0, 7); c.strokeStyle = WARNA.halus; c.lineWidth = 1; c.stroke();
-      // Angkanya di sisi luar holding, jauh dari garis course dan nama sektor.
-      const a = (k.course + (k.mode === 'intercept' && k.arah === 'outbound' ? 0 : 180) + 78 * arahBelok(k.belok)) * RAD;
-      const [tx, ty] = [x + Math.sin(a) * r * pandang.skala, y - Math.cos(a) * r * pandang.skala];
-      if (muat(tx, ty)) teks(`${r} NM`, tx, ty, WARNA.samar);
+      cincin.push(r);
     }
+    // Angkanya sebisa mungkin di sisi luar holding, jauh dari garis course dan nama sektor.
+    const dasar = k.course + (k.mode === 'intercept' && k.arah === 'outbound' ? 0 : 180);
+    const angka = [78, 35, -78, -35].map((geser) => {
+      const a = (dasar + geser * arahBelok(k.belok)) * RAD;
+      return cincin.map((r) => [r, x + Math.sin(a) * r * pandang.skala, y - Math.cos(a) * r * pandang.skala]).filter(([, tx, ty]) => muat(tx, ty));
+    });
+    for (const [r, tx, ty] of angka.find((d) => d.length > 1) ?? angka[0]) teks(`${r} NM`, tx, ty, WARNA.samar);
   }
 
   function sektor(k) {
@@ -152,7 +157,10 @@ export function buatPeta(canvas) {
       }
       if (k.polaAngin) garis(k.polaAngin, WARNA.teks, 1.500, [6, 5]);
       if (k.jejak?.length) {
-        garis(k.posisi ? [...k.jejak, k.posisi] : k.jejak, WARNA.jejak, 2);
+        // Penerbangan panjang ditipiskan supaya tetap lancar digambar.
+        const tiap = Math.ceil(k.jejak.length / 3000);
+        const titik = tiap > 1 ? k.jejak.filter((_, i) => i % tiap === 0) : k.jejak;
+        garis(k.posisi ? [...titik, k.posisi] : titik, WARNA.jejak, 2);
         let berikut = 60;
         for (const p of k.jejak) if (p.t >= berikut) { // titik tiap menit
           const [x, y] = px(p); c.beginPath(); c.arc(x, y, 3, 0, 7); c.fillStyle = WARNA.teks; c.fill(); berikut += 60;

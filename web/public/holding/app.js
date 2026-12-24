@@ -1,7 +1,7 @@
 // Alur simulator: setelan, terbang, lalu ulasan. Hitungannya ada di hitung.js dan ulasan.js.
 import {
-  arahBelok, bankUntuk, bearingKe, bedaSudut, entry, holdingUntukAngin, intercept, jarak, jarakMulaiBelok,
-  kecepatanDarat, koreksiAngin, lajuBelok, langkah, norm, polaAngin, polaNominal, posisiDari, radialDari, relativeBearing,
+  arahBelok, bankUntuk, bearingKe, bedaSudut, diCourse, entry, holdingUntukAngin, intercept, jarak, kecepatanDarat,
+  koreksiAngin, lajuBelok, langkah, norm, polaAngin, polaNominal, posisiDari, radialDari, relativeBearing, saatnyaBelok,
 } from './hitung.js';
 import { buatInstrumen, menit, sudutPada } from './instrumen.js';
 import { buatPeta } from './peta.js';
@@ -49,7 +49,7 @@ const tombol = (teks, aksi, atribut = {}) => el('button', {
 let urutSegmen = 0;
 function segmen(label, pilihan, nilai, ubah) {
   const nama = `s${urutSegmen++}`;
-  const kotak = el('fieldset', { class: 'segmen', style: `--n:${pilihan.length};--i:${pilihan.findIndex(([v]) => v === nilai)}` },
+  const kotak = el('fieldset', { class: 'segmen', 'data-nama': label, style: `--n:${pilihan.length};--i:${pilihan.findIndex(([v]) => v === nilai)}` },
     el('legend', { class: 'tersembunyi' }, label),
     pilihan.map(([v, t, lengkap], i) => el('label', {},
       el('input', { type: 'radio', name: nama, checked: v === nilai, 'aria-label': lengkap, onchange: () => { kotak.style.setProperty('--i', i); ubah(v); } }),
@@ -69,7 +69,7 @@ function isian(label, nilai, { min, max, putar = false, langkahnya = 1, satuan }
   };
   const input = el('input', {
     type: 'text', inputmode: 'decimal', class: 'angka-isian', 'aria-label': label, value: tulis(nilai), size: 4, maxlength: 4,
-    onchange: () => terapkan(Number.parseFloat(input.value)),
+    onchange: () => terapkan(Number.parseFloat(input.value.replace(',', '.'))),
     onfocus: () => input.select(),
     onkeydown: (ev) => {
       const arah = { ArrowUp: 1, ArrowDown: -1 }[ev.key];
@@ -104,9 +104,13 @@ function posisiAwal(st) {
     const [a, b] = pilihAcak([[-70, 110], [110, 180], [180, 290]]);
     p = posisiDari(ASAL, st.course + arahBelok(st.belok) * acak(a, b) + 180, acak(5, 8));
   } else {
-    const maks = st.sudut ? Math.min(45, st.sudut - 5) : 45;
-    const geser = pilihAcak([-1, 1]) * acak(10, st.arah === 'inbound' ? maks : 45);
-    p = posisiDari(ASAL, garisTujuan(st) + geser, st.arah === 'inbound' ? acak(9, 13) : acak(4, 7));
+    // Cari posisi yang interceptnya sempat selesai, dengan angin yang dipilih: inbound paling lambat 3 NM sebelum stasiun.
+    for (let i = 0; i < 200; i++) {
+      const geser = pilihAcak([-1, 1]) * acak(10, 45);
+      p = posisiDari(ASAL, garisTujuan(st) + geser, st.arah === 'inbound' ? acak(9, 13) : acak(4, 7));
+      const r = intercept({ ...st, posisi: p });
+      if (r.mungkin && (st.arah === 'inbound' ? r.memotong < -3 : r.memotong < 15)) break;
+    }
   }
   return { ...p, hdg: Math.round(st.mode === 'holding' ? bearingKe(p, ASAL) : norm(st.course)) };
 }
@@ -136,7 +140,7 @@ function halamanSetelan() {
   const gambar = (langsung = true) => {
     const dipilih = st.mulai === 'choose';
     const p = dipilih ? posisiAwal(st) : null;
-    const rencana = p && st.mode === 'intercept' ? intercept({ posisi: p, course: st.course, arah: st.arah, sudut: st.sudut }) : null;
+    const rencana = p && st.mode === 'intercept' ? intercept({ ...st, posisi: p }) : null;
     canvas.classList.toggle('bisa-geser', dipilih);
     peta.gambar({ ...untukPeta(st), polaAngin: null, sektor: st.mode === 'holding', posisi: p }, langsung);
     ringkas.textContent = arahan(st);
@@ -144,13 +148,14 @@ function halamanSetelan() {
       st.mode === 'holding' ? (st.belok === 'R' ? 'Right turns are standard.' : 'Left turns are nonstandard.')
         : st.sudut === null && '2× doubles the angle between you and the course.',
       !dipilih ? 'You are placed somewhere at random when you start.'
-        : rencana && !rencana.mungkin ? 'From here that intercept crosses the course on the wrong side of the station. Move the aircraft or change the angle.'
+        : rencana && !rencana.mungkin ? 'From here that intercept does not reach the course on the right side of the station. Move the aircraft or change the angle.'
           : 'Drag the aircraft on the map, or type a position.',
     ].filter(Boolean).join(' ');
   };
   const ubah = (kunci, bentuk = false) => (v) => { st[kunci] = v; bentuk ? susun() : gambar(); };
 
   function susun() {
+    const fokus = document.activeElement?.closest('.grup .segmen')?.dataset.nama;
     const holding = st.mode === 'holding';
     const vor = st.stasiun === 'VOR';
     form.replaceChildren(...[
@@ -175,6 +180,7 @@ function halamanSetelan() {
       baris('Wind from', isian('Wind direction', st.angin.dari || 360, { putar: true, satuan: '°' }, (v) => { st.angin = { ...st.angin, dari: v }; gambar(); }),
         isian('Wind speed', st.angin.laju, { min: 0, max: 40, satuan: 'kt' }, (v) => { st.angin = { ...st.angin, laju: v }; gambar(); })),
     ].filter(Boolean));
+    if (fokus) form.querySelector(`[data-nama="${fokus}"] :checked`)?.focus(); // baris yang sama, supaya panah tetap jalan
     gambar();
   }
 
@@ -297,8 +303,8 @@ function halamanTerbang(asli, awal) {
     tJalan.classList.toggle('utama', !jalan);
     segarkan();
   };
-  // Dipilih dengan mouse atau angka 1, 2, 4, 8. Panah tetap milik heading, jadi fokusnya dilepas.
-  const segCepat = segmen('Time', LAJU.map((n) => [n, `${n}×`, `Time ${n} times`]), 1, (n) => { percepat = n; document.activeElement?.blur(); });
+  // Dipilih dengan mouse atau angka 1, 2, 4, 8. Panah tetap milik heading.
+  const segCepat = segmen('Time', LAJU.map((n) => [n, `${n}×`, `Time ${n} times`]), 1, (n) => { percepat = n; });
   const setCepat = (n) => { percepat = n; const i = LAJU.indexOf(n); segCepat.style.setProperty('--i', i); segCepat.querySelectorAll('input')[i].checked = true; };
   const ganti = (kunci) => {
     tampil[kunci] = !tampil[kunci];
@@ -318,11 +324,14 @@ function halamanTerbang(asli, awal) {
     dasarPeta = untukPeta(st, s.tas);
     hitungAngin = holding ? holdingUntukAngin({ ...st, tas: s.tas }) : null;
   };
-  const rencanakan = () => { rencana = intercept({ posisi: s, course: st.course, arah: st.arah, sudut: st.sudut }); rencana.radialAwal = radialDari(s, ASAL); };
+  const toleransi = TOLERANSI[st.stasiun];
+  const rencanakan = () => {
+    rencana = { ...intercept({ ...st, posisi: s, tas: s.tas }), radialAwal: radialDari(s, ASAL), diCourse: diCourse(s, st.course, st.arah, toleransi) };
+  };
   function ulang() {
     s = { ...awal, sisa: 0, tas: st.tas, bank: st.bank, t: 0 };
     jejak = [{ t: 0, x: s.x, y: s.y, hdg: s.hdg, belok: 0 }];
-    nilai = buatPenilaiIntercept({ course: st.course, arah: st.arah, toleransi: TOLERANSI[st.stasiun] });
+    nilai = buatPenilaiIntercept({ course: st.course, arah: st.arah, toleransi });
     intercep = null; entrySaatTiba = null; obs = 0; jamHitung = { jalan: false, detik: 0 };
     ulasan = { tibaDiFix: null, putaran: [] };
     polaBaru(); rencanakan(); peta.ulang(); putarJeda(false);
@@ -333,7 +342,13 @@ function halamanTerbang(asli, awal) {
     if (jamHitung.jalan) jamHitung.detik += dt;
     if (s.t - jejak.at(-1).t < 0.5) return;
     jejak.push({ t: s.t, x: s.x, y: s.y, hdg: s.hdg, belok: Math.sign(s.sisa) });
-    if (!holding) { intercep = nilai({ t: s.t, x: s.x, y: s.y, track: kecepatanDarat(s.hdg, s.tas, st.angin).track }); return; }
+    if (!holding) {
+      const sebelum = intercep && { ...intercep };
+      intercep = nilai({ t: s.t, x: s.x, y: s.y, track: kecepatanDarat(s.hdg, s.tas, st.angin).track });
+      // Sarannya dihitung ulang saat garis course terlewati, saat course tertangkap, dan saat hanyut lagi.
+      if (sebelum && (Math.sign(sebelum.lintang) !== Math.sign(intercep.lintang) || sebelum.diCourse !== intercep.diCourse)) rencanakan();
+      return;
+    }
     if (ulasan.tibaDiFix === null && jarak(s, ASAL) > 1) entrySaatTiba = entry(st.course, st.belok, bearingKe(s, ASAL));
     if (jejak.length % 4 === 0) ulasan = ulasHolding(jejak, st);
   }
@@ -341,53 +356,64 @@ function halamanTerbang(asli, awal) {
   // ----- Saran -----
   const koreksi = (wca) => (Math.abs(wca) < 0.5 ? 'no correction' : `${Math.abs(Math.round(wca))}° ${wca < 0 ? 'left' : 'right'}`);
 
+  /** Heading untuk menahan sebuah track, disebut bersama track-nya kalau anginnya terasa. */
+  const headingUntuk = (track) => {
+    const h = koreksiAngin(track, s.tas, st.angin)?.heading ?? track;
+    return der(h) === der(track) ? der(track) : `${der(h)} to track ${der(track)}`;
+  };
+
   function saranHolding() {
-    const e = entrySaatTiba ?? entry(st.course, st.belok, bearingKe(s, ASAL));
+    const h = hitungAngin;
+    const outbound = h ? der(h.headingOutbound) : der(st.course + 180);
     const putaran = ulasan.putaran.at(-1);
     let kiri;
-    if (putaran) kiri = ['Next outbound leg', nasihatWaktu(putaran.inbound, st.kaki, 'Last inbound leg'), 'Start timing over or abeam the fix, whichever comes later.'];
+    if (putaran?.arahSalah) kiri = [`Turn ${sisi(st.belok)}`, `This hold uses ${sisi(st.belok)} turns, and your last lap turned the other way.`, `At the fix, turn ${sisi(st.belok)} to ${outbound}.`];
+    else if (putaran) kiri = ['Next outbound leg', nasihatWaktu(putaran, st.kaki), `At the fix, turn ${sisi(st.belok)} to ${outbound}.`];
     else {
+      const e = entrySaatTiba ?? entry(st.course, st.belok, bearingKe(s, ASAL));
       const arahDatang = norm(st.course + arahBelok(st.belok) * e.beda);
       const beda = bedaSudut(arahDatang, st.course);
       const letak = Math.abs(beda) < 1 ? 'the same as the inbound course' : `${Math.round(Math.abs(beda))}° ${beda > 0 ? 'right' : 'left'} of the inbound course`;
       const langkahnya = {
-        direct: `Cross the fix, then turn ${sisi(st.belok)} to ${der(e.heading)} for the outbound leg.`,
-        teardrop: `Cross the fix and turn to ${der(e.heading)}. After ${teksKaki(st.kaki)}, turn ${sisi(st.belok)} to intercept ${der(st.course)} inbound.`,
-        parallel: `Cross the fix and turn to ${der(e.heading)}. After ${teksKaki(st.kaki)}, turn ${lawan(st.belok)} through more than 180° to intercept ${der(st.course)} inbound.`,
+        direct: `Cross the fix, then turn ${sisi(st.belok)} to ${outbound} for the outbound leg.`,
+        teardrop: `Cross the fix and turn to ${headingUntuk(e.heading)}. After ${teksKaki(st.kaki)}, turn ${sisi(st.belok)} to intercept ${der(st.course)} inbound.`,
+        parallel: `Cross the fix and turn to ${headingUntuk(e.heading)}. After ${teksKaki(st.kaki)}, turn ${lawan(st.belok)} through more than 180° to intercept ${der(st.course)} inbound.`,
       }[e.jenis];
       kiri = [`Suggested entry: ${NAMA_ENTRY[e.jenis].toLowerCase()}`,
         `You approach the fix on ${der(arahDatang)}, ${letak}. That is inside the ${e.jenis} sector.`
           + (e.tetangga ? ` You are within 5° of the ${e.tetangga} sector, so that entry is close too.` : ''),
         langkahnya];
     }
-    const h = hitungAngin;
-    const abeam = vor
-      ? `Set the OBS to ${der(st.course)}. Abeam the fix, TO/FROM reverses.`
-      : `Abeam the fix, the RBI reads about ${tiga(relativeBearing(h?.headingOutbound ?? st.course + 180, st.course - 90 * arahBelok(st.belok)))}.`;
-    const kanan = h
-      ? ['Headings for this wind', `Inbound ${der(h.headingInbound)}, ${koreksi(h.wcaInbound)}. Outbound ${der(h.headingOutbound)}, ${koreksi(bedaSudut(h.headingOutbound, st.course + 180))}, for about ${lama(h.detikOutbound)}.`, abeam]
-      : ['Headings for this wind', 'The wind is too strong to hold at this speed. Fly faster.', abeam];
-    return [kiri, kanan];
+    if (!h) return [kiri, ['Wind too strong', 'This wind does not allow a normal pattern at this speed. Fly faster, or finish and choose less wind.']];
+    const abeam = vor ? 'TO/FROM reverses' : `the RBI reads about ${tiga(h.rbAbeam)}`;
+    return [kiri, ['Headings for this wind',
+      `Inbound ${der(h.headingInbound)}, ${koreksi(h.wcaInbound)}. Outbound ${outbound}, ${koreksi(bedaSudut(h.headingOutbound, st.course + 180))}.`,
+      `Fly outbound for about ${lama(h.detikDariAbeam)} from abeam the fix, where ${abeam}${h.abeamSaatBelok ? ' before you finish the turn' : ''}.${vor ? ` Set the OBS to ${der(st.course)}.` : ''}`]];
   }
 
   function saranIntercept() {
     const r = rencana;
-    const kini = vor ? `the ${der(rencana.radialAwal)} radial` : `${st.arah === 'inbound' ? 'QDM' : 'QDR'} ${tiga(rencana.radialAwal + (st.arah === 'inbound' ? 180 : 0))}`;
-    const cara = st.sudut ? `You chose a ${st.sudut}° intercept.`
-      : `Double that, kept between 20° and 90°, gives a ${Math.round(r.sudut)}° intercept.`;
-    const awalBelok = jarakMulaiBelok(s.tas, s.bank, r.sudut).toFixed(1);
-    const kiri = r.mungkin
-      ? [`Suggested heading: ${der(r.heading)}`,
-        `You started from ${kini}, ${Math.round(r.selisih)}° from the one you want. ${cara}`,
-        vor ? `Set the OBS to ${der(st.course)}. Hold the heading until the needle nears the centre, then turn about ${awalBelok} NM before the course.`
-          : `Hold the heading until the RBI nears ${tiga(r.rbTercapai)}, then turn about ${awalBelok} NM before the course.`]
-      : ['No intercept from here',
-        st.arah === 'inbound' ? `This angle crosses the course after the station. Fly outbound first, or use a larger angle.` : 'This angle crosses the course before the station. Use a smaller angle, or cross the station first.',
-        'Then recalculate from your new position.'];
+    const masuk = st.arah === 'inbound';
     const k = koreksiAngin(st.course, s.tas, st.angin);
-    const kanan = ['Once on course', k ? `Heading ${der(k.heading)} holds the track in this wind, ${koreksi(k.wca)}.` : 'The wind is too strong to hold this track.',
-      vor ? 'Follow the needle: if it moves left, correct left.' : `On track, the RBI reads ${tiga(relativeBearing(k?.heading ?? st.course, st.arah === 'inbound' ? st.course : st.course + 180))}.`];
-    return [kiri, kanan];
+    const kanan = [r.diCourse ? 'Tracking' : 'Once on course', k ? `Heading ${der(k.heading)} holds the track in this wind, ${koreksi(k.wca)}.` : 'The wind is too strong to hold this track.',
+      vor ? 'With the OBS set, follow the needle: if it moves left, correct left.' : `On track, the RBI reads ${tiga(relativeBearing(k?.heading ?? st.course, masuk ? st.course : st.course + 180))}.`];
+    if (r.diCourse) return [['You are on the course', `Turn to ${k ? der(k.heading) : der(st.course)} and track it ${st.arah}.`, vor ? `Set the OBS to ${der(st.course)}, the course you are flying.` : ''], kanan];
+    if (!r.mungkin) {
+      const sebab = masuk
+        ? (r.maju >= 0 ? 'You are already past the station for this course. Fly outbound first.' : r.sudut < 90 ? 'This angle does not reach the course before the station. Use a larger angle, or fly outbound first.' : 'You are too close to the station. Fly outbound first.')
+        : (r.maju < 0 ? 'You are on the other side of the station. Cross it first.' : 'This angle does not reach the course in this wind.');
+      return [['No intercept from here', sebab, 'Then recalculate from your new position.'], kanan];
+    }
+    const kini = vor ? `the ${der(r.radialAwal)} radial` : `${masuk ? 'QDM' : 'QDR'} ${tiga(r.radialAwal + (masuk ? 180 : 0))}`;
+    const cara = st.sudut ? `You chose a ${st.sudut}° intercept.`
+      : `Double that, kept between 20° and 90°, gives ${/^8/.test(r.sudut) ? 'an' : 'a'} ${r.sudut}° intercept.`;
+    const lead = Math.round(r.lead);
+    const kapan = !vor ? `Hold it until the RBI reads about ${tiga(r.rbMulai)}, then turn onto the course.`
+      : lead >= 12 ? 'Turn onto the course as soon as the needle leaves its stop.'
+        : lead < 1 ? 'Turn onto the course as the needle reaches the centre.'
+          : `Turn onto the course when the needle is about ${lead}° from the centre. Each dot is 2°.`;
+    return [[`Suggested heading: ${der(r.heading)}`, `From ${kini} you are ${Math.round(r.selisih)}° from the one you want. ${cara}`,
+      vor ? `Set the OBS to ${der(st.course)}. ${kapan}` : kapan], kanan];
   }
 
   let kunciSaran = '';
@@ -397,21 +423,28 @@ function halamanTerbang(asli, awal) {
     const kunci = JSON.stringify(kolom);
     if (kunci === kunciSaran) return;
     kunciSaran = kunci;
-    saran.replaceChildren(...kolom.map(([judul, ...p], i) => el('div', {}, el('h2', {}, judul), p.map((t) => el('p', {}, t)),
+    saran.replaceChildren(...kolom.map(([judul, ...p], i) => el('div', {}, el('h2', {}, judul), p.filter(Boolean).map((t) => el('p', {}, t)),
       !holding && i === 1 && tombol('Recalculate from here', () => { rencanakan(); segarkan(); }, { class: 'tombol kecil' }))));
   }
 
-  function teksStatus() {
-    if (!holding && intercep?.tertangkap) return `✓ On course ${intercep.tertangkap.jarak.toFixed(1)} NM from the station. Keep tracking it.`;
-    if (!jalan) return s.t ? 'Paused' : 'Ready. Press Play or Space.';
+  /** [teks, gaya] */
+  function keadaan() {
+    if (!jalan) return [s.t ? 'Paused' : 'Ready. Press Play or Space.'];
     if (holding) {
       const n = ulasan.putaran.length;
-      return n ? `${n} inbound ${n > 1 ? 'legs' : 'leg'} flown` : ulasan.tibaDiFix === null ? 'Flying to the fix' : 'Fix crossed, entering the hold';
+      return [n ? `${n} inbound ${n > 1 ? 'legs' : 'leg'} flown` : ulasan.tibaDiFix === null ? 'Flying to the fix' : 'Fix crossed, entering the hold'];
     }
-    const belokNanti = bedaSudut(s.hdg + s.sisa, st.course);
-    const mendekat = Math.sign(belokNanti) === -Math.sign(intercep?.lintang ?? 0);
-    if (tampil.saran && mendekat && Math.abs(belokNanti) > 10 && Math.abs(intercep.lintang) <= jarakMulaiBelok(s.tas, s.bank, Math.abs(belokNanti))) return `Start the turn to ${der(st.course)} now`;
-    return intercep?.lewat > 0.1 ? 'You have crossed the course' : 'Intercepting';
+    if (!intercep) return ['Intercepting'];
+    if (intercep.tertangkap) {
+      if (st.arah === 'inbound' && Math.abs(intercep.simpangan) > 90) return ['Station crossed. Finish to see your review.'];
+      if (Math.abs(intercep.simpangan) <= toleransi) return ['✓ On course. Keep tracking it.', 'baik'];
+      return ['You have drifted off course', 'penting'];
+    }
+    const masihMemotong = Math.abs(bedaSudut(s.hdg + s.sisa, st.course)) > 15;
+    if (tampil.saran && masihMemotong && saatnyaBelok({ ...s, sisa: 0 }, st.course, st.angin)) {
+      return [`Turn to ${der(koreksiAngin(st.course, s.tas, st.angin)?.heading ?? st.course)} now`, 'penting'];
+    }
+    return [intercep.diCourse && !masihMemotong ? 'Settling on the course' : intercep.lewat > 0.1 ? 'You have crossed the course' : 'Intercepting'];
   }
 
   // ----- Menggambar -----
@@ -424,14 +457,14 @@ function halamanTerbang(asli, awal) {
     const jamTeks = jamHitung.jalan ? 'Stop stopwatch' : jamHitung.detik ? 'Reset stopwatch' : 'Start stopwatch';
     if (tJam.textContent !== jamTeks) tJam.textContent = jamTeks;
     keterangan.textContent = Math.abs(s.sisa) > 0.01 ? `Turning ${s.sisa > 0 ? 'right' : 'left'}, ${Math.round(bankUntuk(s.tas, lajuBelok(s.tas, s.bank)))}° bank` : 'Wings level';
-    const teks = teksStatus();
-    if (status.textContent !== teks) { status.textContent = teks; status.classList.toggle('baik', teks.startsWith('✓')); status.classList.toggle('penting', teks.endsWith('now')); }
+    const [teks, gaya = ''] = keadaan();
+    if (status.textContent !== teks) { status.textContent = teks; status.className = `status ${gaya}`; }
     perbaruiSaran();
     if (tampil.peta) {
       peta.gambar({
         ...dasarPeta, polaAngin: tampil.saran ? dasarPeta.polaAngin : null, sektor: holding && tampil.sektor,
         entryJenis: tampil.saran && !ulasan.putaran.length ? (entrySaatTiba ?? entry(st.course, st.belok, bearingKe(s, ASAL))).jenis : null,
-        posisi: s, jejak, headingSaran: tampil.saran && rencana.mungkin && !intercep?.tertangkap ? rencana.heading : null,
+        posisi: s, jejak, headingSaran: tampil.saran && rencana.mungkin && !rencana.diCourse ? rencana.heading : null,
       });
     }
   }
@@ -450,8 +483,8 @@ function halamanTerbang(asli, awal) {
   // ----- Keyboard -----
   let tikTerakhir = 0;
   const tik = (ev) => {
-    if (ev.ctrlKey || ev.metaKey || ev.altKey || ev.target.closest?.('input, a')) return;
-    if (ev.target.closest?.('button') && [' ', 'Enter'].includes(ev.key)) return;
+    if (ev.ctrlKey || ev.metaKey || ev.altKey || ev.target.matches?.('input[type=text]')) return;
+    if (ev.target.closest?.('button, a') && [' ', 'Enter'].includes(ev.key)) return;
     const kecil = ev.shiftKey ? 1 : 5;
     const terus = {
       ArrowLeft: () => belokkan(-kecil), ArrowRight: () => belokkan(kecil),
@@ -472,8 +505,11 @@ function halamanTerbang(asli, awal) {
     }[ev.key.toLowerCase()];
     if (sekali) { ev.preventDefault(); sekali(); }
   };
+  // Setelah tautan atau pilihan diklik dengan mouse, keyboard kembali ke pesawat.
+  const lepas = (ev) => { if (ev.detail) document.activeElement?.blur(); };
   document.addEventListener('keydown', tik);
-  bersihkan = () => { selesai = true; cancelAnimationFrame(bingkai); document.removeEventListener('keydown', tik); };
+  document.addEventListener('click', lepas);
+  bersihkan = () => { selesai = true; cancelAnimationFrame(bingkai); document.removeEventListener('keydown', tik); document.removeEventListener('click', lepas); };
 
   const sel = (nama, a, ...bawah) => el('figure', { class: 'sel' }, el('figcaption', {}, ...[nama].flat()), a.svg, ...bawah);
   isi.className = 'terbang';
@@ -500,38 +536,48 @@ function halamanTerbang(asli, awal) {
 
 // ---------- 3. Ulasan ----------
 
-function nasihatWaktu(inbound, kaki, awalan) {
-  const beda = Math.round(inbound - kaki);
-  if (Math.abs(beda) <= 3) return `${awalan}: ${lama(inbound)}. That matches ${lama(kaki)}, so keep the same outbound time.`;
-  return `${awalan}: ${lama(inbound)}, ${Math.abs(beda)} s ${beda > 0 ? 'longer' : 'shorter'} than ${lama(kaki)}. ${beda > 0 ? 'Shorten' : 'Lengthen'} the outbound leg.`;
+/** Saran waktu hanya masuk akal kalau kaki inbound-nya memang di course. */
+function nasihatWaktu(p, kaki) {
+  const waktu = `Last inbound leg: ${lama(p.inbound)}`;
+  const jauh = Math.max(Math.abs(p.rollout), Math.abs(p.diFix));
+  if (p.entry === 'parallel') return `${waktu}. A parallel entry rejoins the course late, so judge the time from the next lap.`;
+  if (jauh > 0.5) return `${waktu}, but you were up to ${jauh.toFixed(1)} NM off the course. Get on the course first, then judge the time.`;
+  const beda = Math.round(p.inbound - kaki);
+  if (Math.abs(beda) <= 3) return `${waktu}. That matches ${lama(kaki)}, so keep the same outbound time.`;
+  return `${waktu}, ${Math.abs(beda)} s ${beda > 0 ? 'longer' : 'shorter'} than ${lama(kaki)}. ${beda > 0 ? 'Shorten' : 'Lengthen'} the outbound leg.`;
 }
 
 function catatanHolding(st, jejak, akhir) {
   const u = ulasHolding(jejak, st);
-  if (u.tibaDiFix === null) return [el('p', {}, 'You did not reach the fix, so there is nothing to measure yet. Fly to the fix, enter the hold, and complete at least one inbound leg.')];
+  if (u.tibaDiFix === null) return [el('p', {}, 'You did not cross the fix, so there is nothing to measure yet. Fly to the fix, enter the hold, and complete at least one inbound leg.')];
   const saran = akhir.entrySaatTiba;
   const nm = (n) => `${Math.abs(n).toFixed(1)} NM`;
   const letak = (n) => (Math.abs(n) < 0.05 ? 'On course' : `${nm(n)} ${n > 0 ? 'holding side' : 'other side'}`);
   const terakhir = u.putaran.at(-1);
+  const salah = u.putaran.filter((p) => p.arahSalah).length;
   const h = holdingUntukAngin({ ...st, tas: akhir.tas });
-  const cocok = saran && (u.entryDiterbangkan === saran.jenis || u.entryDiterbangkan === saran.tetangga);
+  // Jalur yang bisa dibaca sebagai entry yang disarankan dianggap entry itu.
+  const cocok = saran && [saran.jenis, saran.tetangga].find((j) => u.entryMungkin.includes(j));
+  const terbang = cocok || u.entryDiterbangkan;
   return [
     el('dl', { class: 'grup fakta' },
       fakta('Fix crossed', menit(u.tibaDiFix)),
       saran && fakta('Suggested entry', NAMA_ENTRY[saran.jenis] + (saran.tetangga ? `, close to ${saran.tetangga}` : '')),
-      fakta('Entry you flew', u.entryDiterbangkan ? NAMA_ENTRY[u.entryDiterbangkan] : 'Not clear from the track')),
+      fakta('Entry you flew', terbang ? NAMA_ENTRY[terbang] : 'None of the three')),
     u.putaran.length ? el('div', { class: 'grup gulir' }, el('table', {},
       el('thead', {}, el('tr', {}, ['Lap', 'Outbound', 'Inbound', 'At roll-out', 'At the fix'].map((t) => el('th', { scope: 'col' }, t)))),
       el('tbody', {}, u.putaran.map((p, i) => el('tr', {}, el('th', { scope: 'row' }, i ? String(i + 1) : '1, entry'),
         el('td', {}, lama(p.outbound)), el('td', {}, lama(p.inbound)), el('td', {}, letak(p.rollout)), el('td', {}, letak(p.diFix))))))) : null,
     el('ul', { class: 'catatan-daftar' }, [
-      saran && u.entryDiterbangkan && !cocok && `The ${saran.jenis} entry was suggested, and your track after the fix looks like a ${u.entryDiterbangkan} entry.`,
+      salah > 0 && `This hold uses ${sisi(st.belok)} turns. ${salah === 1 ? 'One lap' : `${salah} laps`} turned the other way, onto the wrong side of the course.`,
+      saran && !cocok && (terbang ? `The ${saran.jenis} entry was suggested, and your track after the fix looks like a ${terbang} entry.`
+        : `The ${saran.jenis} entry was suggested. Your track after the fix does not look like any of the three entries.`),
       !u.putaran.length && 'You did not complete an inbound leg back to the fix, so there are no leg times.',
-      terakhir && nasihatWaktu(terakhir.inbound, st.kaki, 'Last inbound leg'),
-      terakhir && Math.abs(terakhir.rollout) >= 0.2 && (terakhir.rollout < 0
+      terakhir && !terakhir.arahSalah && nasihatWaktu(terakhir, st.kaki),
+      terakhir && !terakhir.arahSalah && terakhir.entry !== 'parallel' && Math.abs(terakhir.rollout) >= 0.2 && (terakhir.rollout < 0
         ? `On the last lap you rolled out ${nm(terakhir.rollout)} past the course, away from the holding side. The turn inbound overshot.`
         : `On the last lap you rolled out ${nm(terakhir.rollout)} short of the course, on the holding side. The turn inbound undershot.`),
-      st.angin.laju > 0 && h && `In this wind, heading ${der(h.headingInbound)} holds the inbound course. Heading ${der(h.headingOutbound)} for about ${lama(h.detikOutbound)} outbound closes the pattern.`,
+      st.angin.laju > 0 && h && `In this wind, heading ${der(h.headingInbound)} holds the inbound course. Heading ${der(h.headingOutbound)} for about ${lama(h.detikDariAbeam)}, timed from over or abeam the fix, closes the pattern.`,
     ].filter(Boolean).map((t) => el('li', {}, t))),
   ];
 }
@@ -547,7 +593,7 @@ function catatanIntercept(st, akhir) {
       fakta('Overshoot', i.lewat > 0.05 ? `${i.lewat.toFixed(1)} NM` : 'None'),
       i.tertangkap && fakta('Largest deviation while tracking', `${i.simpanganSetelah.toFixed(0)}°`)),
     el('ul', { class: 'catatan-daftar' }, [
-      !i.tertangkap && `You are on course once you stay within ${TOLERANSI[st.stasiun]}° of it, on a parallel track, for 5 seconds. At the end you were ${Math.abs(i.simpangan).toFixed(0)}° off.`,
+      !i.tertangkap && `You are on course once you stay within ${TOLERANSI[st.stasiun]}° and 0.3 NM of it, on a parallel track, for 5 seconds. At the end you were ${Math.abs(i.simpangan).toFixed(0)}° and ${Math.abs(i.lintang).toFixed(1)} NM off.`,
       i.lewat > 0.1 && 'You crossed the course before turning onto it. Start the turn earlier, or use a smaller intercept angle.',
       st.angin.laju > 0 && k && `In this wind, heading ${der(k.heading)} holds the course, ${Math.abs(Math.round(k.wca))}° of correction.`,
     ].filter(Boolean).map((t) => el('li', {}, t))),

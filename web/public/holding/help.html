@@ -35,7 +35,7 @@
       <tbody class="bebas">
         <tr><th scope="row">Heading</th><td>Drag or click the heading indicator, or use its buttons</td><td><kbd>←</kbd> <kbd>→</kbd> 5°, with <kbd>Shift</kbd> 1°</td></tr>
         <tr><th scope="row">OBS</th><td>Drag the VOR card, or use its buttons</td><td><kbd>,</kbd> <kbd>.</kbd> 5°, with <kbd>Shift</kbd> 1°</td></tr>
-        <tr><th scope="row">Airspeed</th><td>Buttons under the clock</td><td><kbd>↑</kbd> <kbd>↓</kbd></td></tr>
+        <tr><th scope="row">Airspeed</th><td>Buttons in the bottom bar</td><td><kbd>↑</kbd> <kbd>↓</kbd></td></tr>
         <tr><th scope="row">Pause</th><td>Play or Pause</td><td><kbd>Space</kbd></td></tr>
         <tr><th scope="row">Time 1×, 2×, 4×, 8×</th><td>Buttons</td><td><kbd>1</kbd> <kbd>2</kbd> <kbd>4</kbd> <kbd>8</kbd></td></tr>
         <tr><th scope="row">Stopwatch</th><td>Click the clock: start, stop, reset</td><td><kbd>T</kbd></td></tr>
@@ -54,9 +54,9 @@
         <tr><th scope="row">Teardrop entry</th><td>Cross the fix, fly 30° off the outbound heading on the holding side for 1 minute, then turn in the holding direction to intercept inbound.</td><td>IFH 10-12</td></tr>
         <tr><th scope="row">Parallel entry</th><td>Cross the fix, parallel the course outbound for 1 minute, then turn toward the holding side through more than 180°.</td><td>IFH 10-12</td></tr>
         <tr><th scope="row">Leg time</th><td>The first outbound leg is 1 minute at or below 14,000 ft and 1½ minutes above. After that, change the outbound time until the inbound leg takes 1 or 1½ minutes.</td><td>IFH 10-10, 10-12</td></tr>
-        <tr><th scope="row">Start of outbound timing</th><td>Over or abeam the fix, whichever is later. At a VOR the TO/FROM flag reverses. At an NDB the relative bearing is 90° less the drift correction.</td><td>IFH 10-12, Fig. 10-7</td></tr>
+        <tr><th scope="row">Start of outbound timing</th><td>Over or abeam the fix, whichever is later. At a VOR the TO/FROM flag reverses. At an NDB the relative bearing is 90° for right turns or 270° for left turns, less or plus the drift correction.</td><td>IFH 10-12, Fig. 10-7</td></tr>
         <tr><th scope="row">Wind in the hold</th><td>Correct for drift on both straight legs, not in the turns, and change the outbound time.</td><td>IFH 10-10, 10-11, Fig. 10-5</td></tr>
-        <tr><th scope="row">Rate of turn</th><td>3° per second, or the bank limit if that is reached first. The default limit is 30°.</td><td>IFH 10-12</td></tr>
+        <tr><th scope="row">Rate of turn</th><td>3° per second, but never more than the bank limit you choose. IFH lists 3° per second, 30° of bank, or the flight director bank. Using the smaller of the first two is our choice.</td><td>IFH 10-12</td></tr>
         <tr><th scope="row">Bank and radius</th><td>Rate of turn is 1,091 times the tangent of the bank angle, divided by the speed in knots.</td><td>PHAK 5-38, 5-39</td></tr>
         <tr><th scope="row">Maximum holding speed</th><td>For reference only: 200 KIAS up to 6,000 ft, 230 KIAS from 6,001 to 14,000 ft, 265 KIAS above. The simulator does not enforce it.</td><td>IFH 10-11</td></tr>
         <tr><th scope="row">CDI</th><td>The centre circle is 2° and each dot adds 2°. The needle stops at 12°. TO/FROM depends on the OBS and your radial, not on your heading.</td><td>IFH 9-11</td></tr>
@@ -70,8 +70,9 @@
 
     <h2>Worked out by the simulator, not by the handbook</h2>
     <ul>
-      <li>The headings and the outbound time for the wind come from the wind triangle and the turn radius. They are the exact values that close the pattern at the fix, to the nearest degree and second. In flight you would find them by trial over a few laps.</li>
-      <li>The distance to start the turn onto a course is the turn radius times one minus the cosine of the intercept angle, without wind.</li>
+      <li>The headings and the outbound time for the wind come from the wind triangle and the turn radius. They are the values that close the pattern at the fix, and the time runs from over or abeam the fix. In flight you would find them by trial over a few laps.</li>
+      <li>When the outbound leg would need more than 60° of correction, the simulator calls the wind too strong. That limit is ours.</li>
+      <li>The hints for when to turn onto a course allow for the turn radius and the wind. IFH only says to lead the turn.</li>
       <li>IFH does not say which entry to use exactly on a sector line. The simulator picks direct before teardrop, and teardrop before parallel. Within 5° of a line it also names the other entry.</li>
       <li>IFH gives 1 minute for the teardrop and parallel entries. When you choose 1½ minute legs, the simulator uses 1½ minutes for the entry too.</li>
       <li>The intercept angle limits of 20° and 90° are written for VOR. The simulator uses them for NDB as well.</li>
@@ -79,11 +80,13 @@
 
     <h2 id="review">How the review measures your flight</h2>
     <ul>
+      <li>You have crossed the fix once you pass within 1 NM of it.</li>
       <li>Outbound time runs from over or abeam the fix until you start the turn inbound.</li>
-      <li>Inbound time runs from the first wings-level moment within 60° of the inbound course until you pass the fix.</li>
+      <li>Inbound time runs from when you level the wings, for at least 3 seconds and within 60° of the inbound course, until you pass the fix.</li>
       <li>Off course is the distance from the inbound course line, at roll-out and at the fix.</li>
-      <li>The entry you flew is recognised from how far you turned after the fix.</li>
-      <li>You are on course in an intercept once you stay within 2° at a VOR, or 5° at an NDB, on a track within 10° of the course, for 5 seconds.</li>
+      <li>The entry you flew is recognised from your turns and your outbound heading. When a track fits two entries, the review names the suggested one.</li>
+      <li>Outbound legs shorter than 10 seconds are not counted as laps.</li>
+      <li>You are on course in an intercept once you stay within 2° at a VOR, or 5° at an NDB, and within 0.3 NM of the line, on a track within 10° of the course, for 5 seconds.</li>
       <li>The deviation while tracking ignores the last 1 NM around the station, where the needle swings quickly.</li>
     </ul>
 
@@ -108,7 +111,7 @@
         <tr><th scope="row">Outbound drift</th><td>Calculated exactly for the wind</td><td>Three times the inbound correction is a common rule, credited to FAA AIM 5-3-8. IFH does not give a number.</td></tr>
         <tr><th scope="row">Maximum holding speed</th><td>FAA figures, IFH 10-11</td><td>ICAO and Indonesian limits may be different.</td></tr>
         <tr><th scope="row">CDI full scale</th><td>12°, IFH 9-11</td><td>10° is also common. IFH 9-16 accepts 10° or 12° in the sensitivity check.</td></tr>
-        <tr><th scope="row">On-course tolerance</th><td>2° at a VOR, 5° at an NDB</td><td>These are our own choices.</td></tr>
+        <tr><th scope="row">On-course tolerance</th><td>2° at a VOR, 5° at an NDB, and 0.3 NM</td><td>These are our own choices.</td></tr>
       </tbody>
     </table>
   </main>
