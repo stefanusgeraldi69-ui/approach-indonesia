@@ -49,9 +49,12 @@ const tombol = (teks, aksi, atribut = {}) => el('button', {
 let urutSegmen = 0;
 function segmen(label, pilihan, nilai, ubah) {
   const nama = `s${urutSegmen++}`;
-  return el('fieldset', { class: 'segmen' }, el('legend', { class: 'tersembunyi' }, label),
-    pilihan.map(([v, t]) => el('label', {},
-      el('input', { type: 'radio', name: nama, checked: v === nilai, onchange: () => ubah(v) }), el('span', {}, t))));
+  const kotak = el('fieldset', { class: 'segmen', style: `--n:${pilihan.length};--i:${pilihan.findIndex(([v]) => v === nilai)}` },
+    el('legend', { class: 'tersembunyi' }, label),
+    pilihan.map(([v, t, lengkap], i) => el('label', {},
+      el('input', { type: 'radio', name: nama, checked: v === nilai, 'aria-label': lengkap, onchange: () => { kotak.style.setProperty('--i', i); ubah(v); } }),
+      el('span', {}, t))));
+  return kotak;
 }
 
 function isian(label, nilai, { min, max, putar = false, langkahnya = 1, satuan }, ubah) {
@@ -127,6 +130,7 @@ function halamanSetelan() {
   const peta = buatPeta(canvas);
   const form = el('div', { class: 'grup' });
   const catatan = el('p', { class: 'catatan' });
+  const ringkas = el('p', { class: 'tugas-ringkas' });
   const st = setelan;
 
   const gambar = (langsung = true) => {
@@ -135,9 +139,14 @@ function halamanSetelan() {
     const rencana = p && st.mode === 'intercept' ? intercept({ posisi: p, course: st.course, arah: st.arah, sudut: st.sudut }) : null;
     canvas.classList.toggle('bisa-geser', dipilih);
     peta.gambar({ ...untukPeta(st), polaAngin: null, sektor: st.mode === 'holding', posisi: p }, langsung);
-    catatan.textContent = !dipilih ? 'You are placed somewhere at random when you start.'
-      : rencana && !rencana.mungkin ? 'From here that intercept crosses the course on the wrong side of the station. Move the aircraft or use a larger angle.'
-        : 'Drag the aircraft on the map, or type a position.';
+    ringkas.textContent = arahan(st);
+    catatan.textContent = [
+      st.mode === 'holding' ? (st.belok === 'R' ? 'Right turns are standard.' : 'Left turns are nonstandard.')
+        : st.sudut === null && '2× doubles the angle between you and the course.',
+      !dipilih ? 'You are placed somewhere at random when you start.'
+        : rencana && !rencana.mungkin ? 'From here that intercept crosses the course on the wrong side of the station. Move the aircraft or change the angle.'
+          : 'Drag the aircraft on the map, or type a position.',
+    ].filter(Boolean).join(' ');
   };
   const ubah = (kunci, bentuk = false) => (v) => { st[kunci] = v; bentuk ? susun() : gambar(); };
 
@@ -150,13 +159,13 @@ function halamanSetelan() {
         ? baris('Inbound course', isian('Inbound course', st.course, { putar: true, satuan: '°' }, ubah('course')))
         : baris('Direction', segmen('Direction', [['inbound', 'Inbound'], ['outbound', 'Outbound']], st.arah, (v) => { st.arah = v; susun(); })),
       holding
-        ? baris('Turns', segmen('Turns', [['L', 'Left'], ['R', 'Right, standard']], st.belok, ubah('belok')))
+        ? baris('Turns', segmen('Turns', [['L', 'Left'], ['R', 'Right']], st.belok, ubah('belok')))
         : baris(vor ? 'Radial' : st.arah === 'inbound' ? 'QDM' : 'QDR',
           isian(vor ? 'Radial' : 'Bearing', vor ? norm(garisTujuan(st)) : st.course, { putar: true, satuan: '°' },
             (v) => { st.course = norm(vor && st.arah === 'inbound' ? v + 180 : v) || 360; gambar(); })),
       holding
         ? baris('Inbound leg', segmen('Inbound leg', [[60, '1 min'], [90, '1½ min']], st.kaki, ubah('kaki')))
-        : baris('Intercept angle', segmen('Intercept angle', [[null, 'Double'], [30, '30°'], [45, '45°'], [60, '60°'], [90, '90°']], st.sudut, ubah('sudut'))),
+        : baris('Intercept angle', segmen('Intercept angle', [[null, '2×', 'Double the difference'], [30, '30°'], [45, '45°'], [60, '60°'], [90, '90°']], st.sudut, ubah('sudut'))),
       baris('Start position', segmen('Start position', [['random', 'Random'], ['choose', 'Choose']], st.mulai, ubah('mulai', true))),
       st.mulai === 'choose' && baris(vor ? 'On radial' : 'On QDR',
         isian('Start radial', st.radialMulai, { putar: true, satuan: '°' }, ubah('radialMulai')),
@@ -195,7 +204,7 @@ function halamanSetelan() {
   isi.replaceChildren(
     el('section', { class: 'kiri', 'aria-label': 'Exercise setup' },
       segmen('Exercise', [['holding', 'Holding'], ['intercept', 'Intercept']], st.mode, (v) => { st.mode = v; peta.ulang(); susun(); }),
-      form, catatan,
+      form, catatan, ringkas,
       el('div', { class: 'aksi' }, tombol('Start', () => halamanTerbang(st, posisiAwal(st)), { class: 'tombol utama' }), tombol('Shuffle course and wind', kocok))),
     canvas);
   susun();
@@ -256,7 +265,7 @@ function halamanTerbang(asli, awal) {
   }
   const kHeading = stepper('Heading bug', belokkan, 5);
   const kObs = stepper('OBS', ubahObs, 5);
-  const kTas = stepper('TAS', ubahTas, 10);
+  const kTas = stepper('Airspeed', ubahTas, 10);
 
   // Heading bug bisa diseret atau diklik di instrumennya, OBS juga.
   function seret(svg, ambil, pasang) {
@@ -277,18 +286,20 @@ function halamanTerbang(asli, awal) {
   alat.jam.svg.addEventListener('click', jam);
 
   const tJalan = tombol('Play', () => putarJeda(), { class: 'tombol utama lebar' });
-  const tCepat = [1, 2, 4, 8].map((n) => tombol(`${n}×`, () => setCepat(n), { 'aria-label': `Time ${n} times` }));
+  const LAJU = [1, 2, 4, 8];
   const tPeta = tombol('Map', () => ganti('peta'));
   const tSaran = tombol('Hints', () => ganti('saran'));
   const tSektor = tombol('Sectors', () => ganti('sektor'));
-  const tJam = tombol('Stopwatch', jam);
+  const tJam = tombol('Start stopwatch', jam);
   const putarJeda = (ya = !jalan) => {
     jalan = ya; terakhir = null;
     tJalan.textContent = jalan ? 'Pause' : s.t ? 'Resume' : 'Play';
     tJalan.classList.toggle('utama', !jalan);
     segarkan();
   };
-  const setCepat = (n) => { percepat = n; tCepat.forEach((t, i) => t.setAttribute('aria-pressed', [1, 2, 4, 8][i] === n)); };
+  // Dipilih dengan mouse atau angka 1, 2, 4, 8. Panah tetap milik heading, jadi fokusnya dilepas.
+  const segCepat = segmen('Time', LAJU.map((n) => [n, `${n}×`, `Time ${n} times`]), 1, (n) => { percepat = n; document.activeElement?.blur(); });
+  const setCepat = (n) => { percepat = n; const i = LAJU.indexOf(n); segCepat.style.setProperty('--i', i); segCepat.querySelectorAll('input')[i].checked = true; };
   const ganti = (kunci) => {
     tampil[kunci] = !tampil[kunci];
     terapkanTampil(); segarkan();
@@ -410,9 +421,11 @@ function halamanTerbang(asli, awal) {
     kHeading.angka.textContent = der(s.hdg + s.sisa);
     kObs.angka.textContent = der(obs);
     kTas.angka.textContent = `${s.tas} kt`;
+    const jamTeks = jamHitung.jalan ? 'Stop stopwatch' : jamHitung.detik ? 'Reset stopwatch' : 'Start stopwatch';
+    if (tJam.textContent !== jamTeks) tJam.textContent = jamTeks;
     keterangan.textContent = Math.abs(s.sisa) > 0.01 ? `Turning ${s.sisa > 0 ? 'right' : 'left'}, ${Math.round(bankUntuk(s.tas, lajuBelok(s.tas, s.bank)))}° bank` : 'Wings level';
     const teks = teksStatus();
-    if (status.textContent !== teks) { status.textContent = teks; status.classList.toggle('baik', teks.startsWith('✓')); }
+    if (status.textContent !== teks) { status.textContent = teks; status.classList.toggle('baik', teks.startsWith('✓')); status.classList.toggle('penting', teks.endsWith('now')); }
     perbaruiSaran();
     if (tampil.peta) {
       peta.gambar({
@@ -475,11 +488,12 @@ function halamanTerbang(asli, awal) {
       sel(['Heading indicator', keterangan], alat.hi, kHeading.elemen),
       vor ? sel('VOR', alat.nav, kObs.elemen) : sel('RBI', alat.nav, el('p', { class: 'baca' }, 'Fixed card. The needle shows relative bearing.')),
       sel(vor ? 'RMI, tuned to the VOR' : 'RMI, tuned to the NDB', alat.rmi, el('p', { class: 'baca' }, 'Head: bearing to the station. Tail: bearing from it.')),
-      sel('Clock and DME', alat.jam, kTas.elemen)),
-    el('div', { class: 'waktu' }, tJalan, el('div', { class: 'jajar', role: 'group', 'aria-label': 'Time' }, tCepat), tJam,
+      sel('Clock and DME', alat.jam, tJam)),
+    el('div', { class: 'waktu' }, tJalan, segCepat, kTas.elemen,
       el('div', { class: 'jajar', role: 'group', 'aria-label': 'Show' }, tPeta, tSaran, holding && tSektor),
       el('div', { class: 'jajar ujung' }, tombol('Restart', ulang), tombol('Finish and review', () => halamanUlasan(st, awal, jejak, { tas: s.tas, intercep, entrySaatTiba, t: s.t })))));
-  barisTik.textContent = `Keys: ← → heading, ↑ ↓ speed, ${vor ? ', . OBS, ' : ''}Shift for 1°, Space pause, T stopwatch, M map, H hints`;
+  const tik2 = (keterangan, ...tombolnya) => el('span', { class: 'tik' }, tombolnya.map((k) => el('kbd', {}, k)), ` ${keterangan}`);
+  barisTik.replaceChildren(tik2('heading', '←', '→'), ...(vor ? [tik2('OBS', ',', '.')] : []), tik2('speed', '↑', '↓'), tik2('pause', 'Space'), tik2('stopwatch', 'T'));
   ulang(); terapkanTampil(); setCepat(1); segarkan();
   bingkai = requestAnimationFrame(putaranGambar);
 }
@@ -497,6 +511,7 @@ function catatanHolding(st, jejak, akhir) {
   if (u.tibaDiFix === null) return [el('p', {}, 'You did not reach the fix, so there is nothing to measure yet. Fly to the fix, enter the hold, and complete at least one inbound leg.')];
   const saran = akhir.entrySaatTiba;
   const nm = (n) => `${Math.abs(n).toFixed(1)} NM`;
+  const letak = (n) => (Math.abs(n) < 0.05 ? 'On course' : `${nm(n)} ${n > 0 ? 'holding side' : 'other side'}`);
   const terakhir = u.putaran.at(-1);
   const h = holdingUntukAngin({ ...st, tas: akhir.tas });
   const cocok = saran && (u.entryDiterbangkan === saran.jenis || u.entryDiterbangkan === saran.tetangga);
@@ -506,9 +521,9 @@ function catatanHolding(st, jejak, akhir) {
       saran && fakta('Suggested entry', NAMA_ENTRY[saran.jenis] + (saran.tetangga ? `, close to ${saran.tetangga}` : '')),
       fakta('Entry you flew', u.entryDiterbangkan ? NAMA_ENTRY[u.entryDiterbangkan] : 'Not clear from the track')),
     u.putaran.length ? el('div', { class: 'grup gulir' }, el('table', {},
-      el('thead', {}, el('tr', {}, ['Lap', 'Outbound', 'Inbound', 'Off course at roll-out', 'Off course at fix'].map((t) => el('th', { scope: 'col' }, t)))),
+      el('thead', {}, el('tr', {}, ['Lap', 'Outbound', 'Inbound', 'At roll-out', 'At the fix'].map((t) => el('th', { scope: 'col' }, t)))),
       el('tbody', {}, u.putaran.map((p, i) => el('tr', {}, el('th', { scope: 'row' }, i ? String(i + 1) : '1, entry'),
-        el('td', {}, lama(p.outbound)), el('td', {}, lama(p.inbound)), el('td', {}, nm(p.rollout)), el('td', {}, nm(p.diFix))))))) : null,
+        el('td', {}, lama(p.outbound)), el('td', {}, lama(p.inbound)), el('td', {}, letak(p.rollout)), el('td', {}, letak(p.diFix))))))) : null,
     el('ul', { class: 'catatan-daftar' }, [
       saran && u.entryDiterbangkan && !cocok && `The ${saran.jenis} entry was suggested, and your track after the fix looks like a ${u.entryDiterbangkan} entry.`,
       !u.putaran.length && 'You did not complete an inbound leg back to the fix, so there are no leg times.',

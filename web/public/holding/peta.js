@@ -48,14 +48,19 @@ export function buatPeta(canvas) {
     for (const k of ['x', 'y', 'skala']) pandang[k] += (tuju[k] - pandang[k]) * 0.08;
   }
 
-  function cincinJarak() {
+  /** Tulisan di sepanjang satu arah dari stasiun, digeser mendekat kalau terpotong tepi peta. */
+  const muat = (x, y, m = 34) => x > m && x < lebar - m && y > 16 && y < tinggi - 16;
+
+  function cincinJarak(k) {
     const langkahNm = [1, 2, 5, 10, 20].find((n) => n * pandang.skala >= 70) ?? 50;
     const [x, y] = px(ASAL);
     const terjauh = Math.hypot(lebar, tinggi) / pandang.skala + Math.hypot(pandang.x, pandang.y);
     for (let r = langkahNm; r < terjauh; r += langkahNm) {
       c.beginPath(); c.arc(x, y, r * pandang.skala, 0, 7); c.strokeStyle = WARNA.halus; c.lineWidth = 1; c.stroke();
-      const ty = y + r * pandang.skala;
-      if (ty < tinggi - 12) teks(`${r} NM`, x, ty, WARNA.samar);
+      // Angkanya di sisi luar holding, jauh dari garis course dan nama sektor.
+      const a = (k.course + (k.mode === 'intercept' && k.arah === 'outbound' ? 0 : 180) + 78 * arahBelok(k.belok)) * RAD;
+      const [tx, ty] = [x + Math.sin(a) * r * pandang.skala, y - Math.cos(a) * r * pandang.skala];
+      if (muat(tx, ty)) teks(`${r} NM`, tx, ty, WARNA.samar);
     }
   }
 
@@ -77,12 +82,14 @@ export function buatPeta(canvas) {
       c.strokeStyle = WARNA.samar; c.lineWidth = 1; c.setLineDash([5, 5]); c.stroke(); c.setLineDash([]);
     }
     for (const [jenis, [q0, q1]] of Object.entries(ruas)) {
-      const a = dari((q0 + q1) / 2 + (jenis === 'direct' ? 30 : 0)) * RAD;
-      teks(NAMA[jenis], x + Math.sin(a) * r * 0.8, y - Math.cos(a) * r * 0.8, k.entryJenis === jenis ? WARNA.teks : WARNA.redup, 'center', k.entryJenis === jenis ? 600 : 400);
+      const a = dari((q0 + q1) / 2 + (jenis === 'direct' ? 22 : 0)) * RAD;
+      const f = [0.8, 0.65, 0.5].find((n) => muat(x + Math.sin(a) * r * n, y - Math.cos(a) * r * n, 44));
+      const terpilih = k.entryJenis === jenis;
+      if (f) teks(NAMA[jenis], x + Math.sin(a) * r * f, y - Math.cos(a) * r * f, terpilih ? WARNA.teks : WARNA.redup, 'center', terpilih ? 600 : 400);
     }
   }
 
-  function stasiun(jenis) {
+  function stasiun(jenis, arahNama) {
     const [x, y] = px(ASAL);
     c.fillStyle = '#000'; c.strokeStyle = WARNA.teks; c.lineWidth = 2;
     if (jenis === 'VOR') {
@@ -94,7 +101,7 @@ export function buatPeta(canvas) {
       c.setLineDash([]);
     }
     c.beginPath(); c.arc(x, y, 2.200, 0, 7); c.fillStyle = WARNA.teks; c.fill();
-    teks(jenis, x + 16, y + 15, WARNA.teks, 'left', 600);
+    teks(jenis, x + Math.sin(arahNama * RAD) * 30, y - Math.cos(arahNama * RAD) * 24, WARNA.teks, 'center', 600);
   }
 
   function panahCourse(p, arah) {
@@ -113,13 +120,13 @@ export function buatPeta(canvas) {
   }
 
   function angin(a) {
-    const [x, y] = [lebar - 40, 40];
-    if (a.laju > 0) {
-      c.save(); c.translate(x, y); c.rotate((a.dari + 180) * RAD);
-      c.strokeStyle = WARNA.teks; c.lineWidth = 2; c.beginPath();
-      c.moveTo(0, 15); c.lineTo(0, -15); c.moveTo(-5, -8); c.lineTo(0, -15); c.lineTo(5, -8); c.stroke(); c.restore();
-    }
-    teks(a.laju > 0 ? `Wind ${String(a.dari || 360).padStart(3, '0')}/${String(a.laju).padStart(2, '0')}` : 'No wind', lebar - 14, a.laju > 0 ? 72 : 22, WARNA.redup, 'right');
+    const y = 24;
+    const isi = a.laju > 0 ? `Wind ${String(a.dari || 360).padStart(3, '0')}/${String(a.laju).padStart(2, '0')}` : 'No wind';
+    teks(isi, lebar - 16, y, WARNA.teks, 'right');
+    if (!a.laju) return;
+    c.save(); c.translate(lebar - 16 - c.measureText(isi).width - 20, y); c.rotate((a.dari + 180) * RAD);
+    c.strokeStyle = WARNA.teks; c.lineWidth = 1.800; c.lineCap = 'round'; c.lineJoin = 'round'; c.beginPath();
+    c.moveTo(0, 10); c.lineTo(0, -10); c.moveTo(-4.500, -4.500); c.lineTo(0, -10); c.lineTo(4.500, -4.500); c.stroke(); c.restore();
   }
 
   return {
@@ -130,7 +137,7 @@ export function buatPeta(canvas) {
       const arahGaris = k.mode === 'intercept' && k.arah === 'outbound' ? k.course : k.course + 180;
       bidik([ASAL, ...(k.pola ?? [posisiDari(ASAL, arahGaris, 6)]), ...(k.posisi ? [k.posisi] : []), ...(k.semuaJejak ? k.jejak : [])], langsung);
       c.fillStyle = '#000'; c.fillRect(0, 0, lebar, tinggi);
-      cincinJarak();
+      cincinJarak(k);
       if (k.sektor) sektor(k);
       const jauh = (Math.hypot(lebar, tinggi) * 1.5) / pandang.skala;
       garis([ASAL, posisiDari(ASAL, arahGaris, jauh)], WARNA.pola, k.mode === 'intercept' ? 2 : 1);
@@ -151,10 +158,10 @@ export function buatPeta(canvas) {
           const [x, y] = px(p); c.beginPath(); c.arc(x, y, 3, 0, 7); c.fillStyle = WARNA.teks; c.fill(); berikut += 60;
         }
       }
-      stasiun(k.stasiun);
+      stasiun(k.stasiun, k.course - 40 * arahBelok(k.belok));
       if (k.posisi) pesawat(k.posisi);
       angin(k.angin);
-      teks('North up', 14, 22, WARNA.samar, 'left');
+      teks('North up', 16, 24, WARNA.samar, 'left');
     },
     keDunia(ev) {
       const r = canvas.getBoundingClientRect();

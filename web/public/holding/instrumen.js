@@ -20,21 +20,20 @@ const wajah = (nama, ...anak) => s('svg', { viewBox: '-120 -120 240 240', role: 
 function kartu(label = (a) => HURUF[a] ?? a / 10) {
   const g = s('g', { class: 'kartu' });
   for (let a = 0; a < 360; a += 5) {
-    g.append(s('line', { y1: -110, y2: a % 10 ? -104 : a % 30 ? -99 : -97, transform: `rotate(${a})`, class: a % 30 ? 'garis' : 'garis tebal' }));
-    if (a % 30 === 0) g.append(tulis(0, -79, label(a), { transform: `rotate(${a})`, class: HURUF[a] && label(a) === HURUF[a] ? 'angka mata' : 'angka' }));
+    g.append(s('line', { y1: -104, y2: a % 10 ? -99 : a % 30 ? -94 : -91, transform: `rotate(${a})`, class: a % 30 ? 'garis' : 'garis tebal' }));
+    if (a % 30 === 0) g.append(tulis(0, -73, label(a), { transform: `rotate(${a})`, class: HURUF[a] && label(a) === HURUF[a] ? 'angka mata' : 'angka' }));
   }
   return g;
 }
-const lubber = () => s('path', { d: 'M0 -100 L-6 -115 L6 -115 Z', class: 'lubber' });
+const lubber = () => s('path', { d: 'M0 -104 L-6.500 -115.500 L6.500 -115.500 Z', class: 'lubber' });
 const jarumBearing = () => s('g', { class: 'jarum' },
-  s('path', { d: 'M0 -93 L9 -74 L2.500 -74 L2.500 -26 L-2.500 -26 L-2.500 -74 L-9 -74 Z' }),
-  s('path', { d: 'M-2.500 26 L2.500 26 L2.500 88 L-2.500 88 Z' }),
-  s('path', { d: 'M-9 88 L0 80 L9 88', class: 'ekor' }));
+  s('path', { d: 'M0 -90 L8 -72 L2.500 -72 L2.500 -26 L-2.500 -26 L-2.500 -72 L-8 -72 Z' }),
+  s('path', { d: 'M0 82 L8 90 L8 84 L2.500 78 L2.500 26 L-2.500 26 L-2.500 78 L-8 84 L-8 90 Z' }));
 const pesawatKecil = (kelas) => s('path', { d: PESAWAT, class: kelas });
 
 function headingIndicator() {
   const ring = kartu();
-  const bug = s('path', { d: 'M-11 -117 L-11 -104 L-5 -104 L0 -111 L5 -104 L11 -104 L11 -117 Z', class: 'bug' });
+  const bug = s('path', { d: 'M-11 -105 L-6.500 -105 L0 -95 L6.500 -105 L11 -105 L11 -90 L-11 -90 Z', class: 'bug' });
   const svg = wajah('Heading indicator', ring, lubber(), bug, pesawatKecil('pesawat'));
   return { svg, perbarui: (k) => { putar(ring, -k.hdg); putar(bug, k.sisa); } };
 }
@@ -81,10 +80,10 @@ export const menit = (detik) => `${String(Math.floor(detik / 60)).padStart(2, '0
 function jam() {
   const g = s('g', { class: 'kartu' });
   for (let d = 0; d < 60; d++) {
-    g.append(s('line', { y1: -110, y2: d % 5 ? -104 : -97, transform: `rotate(${d * 6})`, class: d % 15 ? 'garis' : 'garis tebal' }));
-    if (d % 15 === 0) { const a = (d * Math.PI) / 30; g.append(tulis(Math.sin(a) * 83, 5.500 - Math.cos(a) * 83, d || 60, { class: 'angka' })); }
+    g.append(s('line', { y1: -108, y2: d % 5 ? -103 : -96, transform: `rotate(${d * 6})`, class: d % 15 ? 'garis' : 'garis tebal' }));
+    if (d % 15 === 0) { const a = (d * Math.PI) / 30; g.append(tulis(Math.sin(a) * 79, 5.500 - Math.cos(a) * 79, d || 60, { class: 'angka' })); }
   }
-  const detik = s('line', { y1: -72, y2: -108, class: 'detik' });
+  const detik = s('path', { d: 'M0 -92 L-5.500 -109 L5.500 -109 Z', class: 'detik' });
   const angka = tulis(0, 2, '00:00', { class: 'digital' });
   const dme = tulis(0, 50, '', { class: 'dme' });
   const svg = wajah('Stopwatch and DME', g, detik, angka, tulis(0, -34, 'Stopwatch', { class: 'label' }), dme, tulis(0, 31, 'DME', { class: 'label' }));
