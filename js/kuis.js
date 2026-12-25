@@ -1,6 +1,6 @@
 // Latihan dan simulasi.
 import { acak, el, gerak, ikon, paragraf, persen, pesanGalat, tanya, tautan, tombol } from './alat.js';
-import { DETIK_PER_SOAL, NILAI_LULUS, bank, namaSubjek, nilai, nilaiSemua } from './data.js';
+import { DETIK_PER_SOAL, NILAI_LULUS, bank, materiUntuk, namaSubjek, nilai, nilaiSemua } from './data.js';
 import { garisTengah } from './gambar.js';
 import * as simpan from './simpan.js';
 
@@ -35,10 +35,14 @@ export function kartuPilihan(soal, { dipilih, hasil, onpilih, nama = 'jawaban' }
     }));
 }
 
-export const kotakPembahasan = (hasil) => el('div', { class: 'bahasan', id: 'bahasan', role: 'status' },
+export const kotakPembahasan = (hasil, soal) => el('div', { class: 'bahasan', id: 'bahasan', role: 'status' },
   el('h2', { class: hasil.benar ? 'benar' : 'salah' }, hasil.benar ? 'Benar' : `Belum tepat, jawabannya ${hasil.kunci}`),
   paragraf(hasil.pembahasan),
-  el('p', { class: 'rujukan' }, hasil.rujukan));
+  el('p', { class: 'rujukan' }, hasil.rujukan),
+  !hasil.benar && soal && materiUntuk(soal) && el('p', { class: 'ke-materi' }, tautanMateri(...materiUntuk(soal))));
+
+// Buka materi dari soal. Di halaman materinya nanti muncul tombol untuk kembali ke soal ini.
+const tautanMateri = (nama, tujuan) => el('a', { class: 'tombol', href: tujuan, onclick: () => sessionStorage.setItem('dari-kuis', '1') }, `Baca materi: ${nama}`);
 
 // ---------- Memulai ----------
 
@@ -133,7 +137,7 @@ function halamanSoal() {
   const terakhir = sesi.ke === sesi.ids.length - 1;
   const lanjut = sim || hasil;
   // Simulasi selalu menampilkan daftar soal. Latihan menampilkan pembahasan setelah dijawab.
-  const sisi = sim ? daftarNomor() : hasil && kotakPembahasan(hasil);
+  const sisi = sim ? daftarNomor() : hasil && kotakPembahasan(hasil, soal);
 
   const form = el('form', {
     class: 'ruang-kerja',
@@ -232,6 +236,25 @@ const akhiri = (waktuHabis = false) => kerjakan(async () => {
 
 // ---------- Hasil ----------
 
+// Soal yang salah dikelompokkan per topik, dari yang paling banyak salahnya.
+function perluDiulang(salah) {
+  if (!salah.length) return null;
+  const topik = new Map();
+  for (const soal of salah.map((id) => bank.get(id))) {
+    const kunci = `${soal.subjek}|${soal.topik}`;
+    topik.set(kunci, [...(topik.get(kunci) ?? []), soal]);
+  }
+  return el('section', {}, el('h2', {}, 'Yang perlu diulang'),
+    el('ul', { class: 'grup ulang' }, [...topik.values()].sort((a, b) => b.length - a.length).map((daftar) => {
+      const { subjek, topik: nama } = daftar[0];
+      const setopik = [...bank.values()].filter((s) => s.subjek === subjek && s.topik === nama).map((s) => s.id);
+      const materi = materiUntuk(daftar[0]);
+      return el('li', { class: 'baris' }, el('span', { class: 'nama' }, el('strong', {}, nama), el('small', {}, `${namaSubjek(subjek)}, ${daftar.length} soal salah`)),
+        materi && tautanMateri(...materi),
+        tombol('Latih topik ini', () => mulai({ mode: 'latihan', judul: `Topik: ${nama}`, ids: setopik })));
+    })));
+}
+
 function halamanHasil() {
   tinggalkanKuis();
   const total = sesi.ids.length;
@@ -249,7 +272,8 @@ function halamanHasil() {
       garisTengah(sesi, 'strip-hasil'),
       el('div', { class: 'aksi' },
         salah.length > 0 && tombol(`Ulangi ${salah.length} soal yang salah`, () => mulai({ mode: 'latihan', judul: `Ulang: ${sesi.judul.replace(/^Ulang: /, '')}`, ids: salah }), 'utama'),
-        tautan('Pilih latihan lain', '#/bank'))),
+        tautan('Pilih latihan lain', '#/bank')),
+      perluDiulang(salah)),
     el('div', { class: 'lebar' }, el('ol', { class: 'daftar-hasil' }, sesi.ids.map((id, i) => {
       const h = sesi.hasil[id];
       const soal = bank.get(id);

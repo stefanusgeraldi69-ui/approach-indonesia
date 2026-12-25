@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#000000">
+  <title>Help and sources | Holding and intercept simulator</title>
+  <link rel="icon" href="../ikon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="gaya.css">
+</head>
+<body>
+  <header class="kepala">
+    <a class="merek" href="../index.html#/materi"><img src="../logo.svg" alt="Penerbang.id" width="117" height="24"></a>
+    <nav aria-label="Simulator">
+      <a href="index.html">Open the simulator</a>
+      <a href="../index.html#/materi">Back to lessons</a>
+    </nav>
+  </header>
+  <main class="bantuan">
+    <h1>Help and sources</h1>
+    <p>This simulator is for practising concepts only. It is not an official training device, it is not approved by DKPPU, and no instructor has reviewed it yet. Do not use it for real navigation, and always follow the published procedure and your instructor.</p>
+
+    <h2>How to fly an exercise</h2>
+    <ul>
+      <li><b>Holding.</b> You start several miles from the fix, heading straight for it. Choose the entry, cross the fix, enter the hold, and fly a few laps. Adjust the outbound heading and time until the inbound leg takes the time you were given.</li>
+      <li><b>Intercept.</b> You start parallel to the course, off to one side. Turn to an intercept heading, turn onto the course, then track it.</li>
+      <li><b>Cockpit.</b> Choose Analog for round instruments, or G1000 for a glass primary flight display. The exercises, hints and review are the same.</li>
+      <li>Hide the hints, the sectors, or the whole map when you want to work from the instruments alone.</li>
+      <li>Choose Finish and review to see your track and notes. There is no score.</li>
+    </ul>
+
+    <h2>Controls</h2>
+    <table>
+      <thead><tr><th scope="col">Action</th><th scope="col">Mouse</th><th scope="col">Keyboard</th></tr></thead>
+      <tbody class="bebas">
+        <tr><th scope="row">Heading</th><td>Drag or click the heading indicator, or the outer ring of the HSI, or use the buttons</td><td><kbd>←</kbd> <kbd>→</kbd> 5°, with <kbd>Shift</kbd> 1°</td></tr>
+        <tr><th scope="row">OBS, or CRS on the G1000</th><td>Drag the VOR card, or the centre of the HSI, or use the buttons</td><td><kbd>,</kbd> <kbd>.</kbd> 5°, with <kbd>Shift</kbd> 1°</td></tr>
+        <tr><th scope="row">HDG and CRS push, G1000</th><td>Click the middle of the HDG or CRS control. HDG sets the bug to your present heading. CRS turns the course to the station and centers the deviation bar.</td><td>None</td></tr>
+        <tr><th scope="row">Softkeys, G1000</th><td>PFD opens WIND, DME, BRG1 and BRG2. TMR/REF opens the timer. Dimmed softkeys exist on the G1000 but do nothing here.</td><td><kbd>T</kbd> opens and starts the timer</td></tr>
+        <tr><th scope="row">Airspeed</th><td>Buttons in the bottom bar</td><td><kbd>↑</kbd> <kbd>↓</kbd></td></tr>
+        <tr><th scope="row">Pause</th><td>Play or Pause</td><td><kbd>Space</kbd></td></tr>
+        <tr><th scope="row">Time 1×, 2×, 4×, 8×</th><td>Buttons</td><td><kbd>1</kbd> <kbd>2</kbd> <kbd>4</kbd> <kbd>8</kbd></td></tr>
+        <tr><th scope="row">Stopwatch</th><td>Click the clock: start, stop, reset</td><td><kbd>T</kbd></td></tr>
+        <tr><th scope="row">Map, hints, sectors</th><td>Buttons</td><td><kbd>M</kbd> <kbd>H</kbd> <kbd>S</kbd></td></tr>
+      </tbody>
+    </table>
+    <p>The aircraft turns the way you moved the bug. Keep pressing right and it keeps turning right, even past 180°, as a parallel entry needs. Clicking the heading indicator picks the shorter way round.</p>
+
+    <h2>Where the procedures come from</h2>
+    <p>IFH is the FAA Instrument Flying Handbook, FAA-H-8083-15B. PHAK is the Pilot's Handbook of Aeronautical Knowledge, FAA-H-8083-25C. The wording and drawings here are our own.</p>
+    <table>
+      <thead><tr><th scope="col">Topic</th><th scope="col">What the simulator does</th><th scope="col">Source</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Turn direction</th><td>Right turns are standard, left turns are nonstandard.</td><td>IFH 10-10</td></tr>
+        <tr><th scope="row">Entry sectors</th><td>A line through the fix, 70° from the holding course, separates direct from the other two. The holding course separates teardrop from parallel. Left turns mirror this.</td><td>IFH 10-12, Fig. 10-6</td></tr>
+        <tr><th scope="row">Teardrop entry</th><td>Cross the fix, fly 30° off the outbound heading on the holding side for 1 minute, then turn in the holding direction to intercept inbound.</td><td>IFH 10-12</td></tr>
+        <tr><th scope="row">Parallel entry</th><td>Cross the fix, parallel the course outbound for 1 minute, then turn toward the holding side through more than 180°.</td><td>IFH 10-12</td></tr>
+        <tr><th scope="row">Leg time</th><td>The first outbound leg is 1 minute at or below 14,000 ft and 1½ minutes above. After that, change the outbound time until the inbound leg takes 1 or 1½ minutes.</td><td>IFH 10-10, 10-12</td></tr>
+        <tr><th scope="row">Start of outbound timing</th><td>Over or abeam the fix, whichever is later. At a VOR the TO/FROM flag reverses. At an NDB the relative bearing is 90° for right turns or 270° for left turns, less or plus the drift correction.</td><td>IFH 10-12, Fig. 10-7</td></tr>
+        <tr><th scope="row">Wind in the hold</th><td>Correct for drift on both straight legs, not in the turns, and change the outbound time.</td><td>IFH 10-10, 10-11, Fig. 10-5</td></tr>
+        <tr><th scope="row">Rate of turn</th><td>3° per second, but never more than the bank limit you choose. IFH lists 3° per second, 30° of bank, or the flight director bank. Using the smaller of the first two is our choice. The setup starts at 30°. You can choose 25°, which is commonly taught for ICAO procedures, though we have not checked that in Doc 8168.</td><td>IFH 10-12</td></tr>
+        <tr><th scope="row">Bank and radius</th><td>Rate of turn is 1,091 times the tangent of the bank angle, divided by the speed in knots.</td><td>PHAK 5-38, 5-39</td></tr>
+        <tr><th scope="row">Maximum holding speed</th><td>For reference only: 200 KIAS up to 6,000 ft, 230 KIAS from 6,001 to 14,000 ft, 265 KIAS above. The simulator does not enforce it.</td><td>IFH 10-11</td></tr>
+        <tr><th scope="row">CDI</th><td>The centre circle is 2° and each dot adds 2°. The needle stops at 12°. TO/FROM depends on the OBS and your radial, not on your heading.</td><td>IFH 9-11</td></tr>
+        <tr><th scope="row">Reverse sensing</th><td>If the OBS is set to the opposite of the course you fly, the needle works backwards.</td><td>IFH 9-14</td></tr>
+        <tr><th scope="row">HSI</th><td>The heading card and the deviation bar share one picture. The bar turns with the course pointer, so it stays on the correct side even if the CRS is set to the opposite course. TO/FROM still changes.</td><td>IFH 5-23, 9-11, Fig. 9-14</td></tr>
+        <tr><th scope="row">Turn trend, G1000</th><td>The magenta line ends at the heading you will have in 6 seconds. The first tick is half standard rate, the second is standard rate.</td><td>IFH 6-26</td></tr>
+        <tr><th scope="row">Roll scale, G1000</th><td>The scale moves with the horizon, and the pointer below it stays with the aircraft.</td><td>IFH 7-37</td></tr>
+        <tr><th scope="row">RBI</th><td>Magnetic heading plus relative bearing gives the magnetic bearing to the station.</td><td>IFH 9-3, 9-4</td></tr>
+        <tr><th scope="row">RMI</th><td>The head of the needle shows the bearing to the station, and the tail the bearing from it.</td><td>IFH 9-4</td></tr>
+        <tr><th scope="row">Intercepting a radial</th><td>Double the difference between your radial and the one you want, but use at least 20° and at most 90°.</td><td>IFH 9-14</td></tr>
+        <tr><th scope="row">Intercepting a bearing</th><td>Double the relative bearing while parallel to the course. You arrive when the needle is off the nose by the intercept angle, or off the tail when outbound.</td><td>IFH 9-8</td></tr>
+      </tbody>
+    </table>
+
+    <h2>The G1000 display</h2>
+    <p>This is our own drawing in the style of a G1000. It is not Garmin software and does not replace the pilot's guide for your aircraft. G1000 and Garmin are trademarks of Garmin Ltd., which has no connection with this site. The behaviour below follows the <a href="https://static.garmin.com/pumac/190-00498-08_0A_Web.pdf" target="_blank" rel="noopener">Garmin G1000 Pilot's Guide for Cessna Nav III</a>, 190-00498-08 Rev. A. Other aircraft and software versions differ.</p>
+    <table>
+      <thead><tr><th scope="col">Part</th><th scope="col">What it does</th><th scope="col">Page</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">HSI</th><td>The card turns so your heading is at the top. The magenta diamond is your ground track. The light blue bug is the selected heading.</td><td>57, 58</td></tr>
+        <tr><th scope="row">HDG and CRS knobs</th><td>Turn to set. Push HDG to match the bug to your heading. Push CRS to center the deviation bar with the course to the station.</td><td>58</td></tr>
+        <tr><th scope="row">Turn rate</th><td>The magenta line ends at the heading you will have in 6 seconds. The ticks are half standard rate and standard rate, which is 18°.</td><td>60</td></tr>
+        <tr><th scope="row">Bearing pointers</th><td>BRG1 is a single line and BRG2 a double line. Each press of the softkey changes the source: NAV, GPS, ADF, then off. A white ring separates them from the deviation bar. NAV1 also shows distance and identifier, and the ADF shows only its frequency. The pointer disappears when its source has no signal, and NAV or GPS then shows NO DATA.</td><td>60, 61</td></tr>
+        <tr><th scope="row">Deviation bar</th><td>Green for a VOR. Full scale is two dots. Without a valid signal the bar and TO/FROM disappear, so with only an NDB you fly the bearing pointer.</td><td>57, 62</td></tr>
+        <tr><th scope="row">Wind</th><td>Option 1 shows headwind or tailwind and crosswind. Option 2 shows an arrow and speed. Option 3 adds the direction.</td><td>71</td></tr>
+        <tr><th scope="row">Timer</th><td>Hours, minutes and seconds, with START, STOP and RESET.</td><td>41, 42, 51</td></tr>
+        <tr><th scope="row">Ground speed and track</th><td>These numbers belong to the bar at the top of the MFD, so here they are above the map.</td><td>38</td></tr>
+      </tbody>
+    </table>
+    <ul>
+      <li>The guide says the VOR deviation bar moves like a mechanical CDI, but gives no number. We use 10° for two dots, so 5° for each dot, because that is what G1000 pilots report. The analog VOR here uses 12° from IFH 9-11.</li>
+      <li>The NAV, ADF and COM frequencies and the identifier TRN are invented for practice.</li>
+      <li>BRG1 and the wind are already on when you start. On the aircraft you select them yourself.</li>
+      <li>There is no altimeter or vertical speed indicator, because the simulator has no altitude. The speed tape shows true airspeed and has no colour ranges.</li>
+      <li>The arc HSI, GPS navigation, flight plans, the autopilot and failures are not included.</li>
+    </ul>
+
+    <h2>Worked out by the simulator, not by the handbook</h2>
+    <ul>
+      <li>The headings and the outbound time for the wind come from the wind triangle and the turn radius. They are the values that close the pattern at the fix, and the time runs from over or abeam the fix. In flight you would find them by trial over a few laps.</li>
+      <li>When the outbound leg would need more than 60° of correction, the simulator calls the wind too strong. That limit is ours.</li>
+      <li>The hints for when to turn onto a course allow for the turn radius and the wind. IFH only says to lead the turn.</li>
+      <li>IFH does not say which entry to use exactly on a sector line. The simulator picks direct before teardrop, and teardrop before parallel. Within 5° of a line it also names the other entry.</li>
+      <li>IFH gives 1 minute for the teardrop and parallel entries. When you choose 1½ minute legs, the simulator uses 1½ minutes for the entry too.</li>
+      <li>The intercept angle limits of 20° and 90° are written for VOR. The simulator uses them for NDB as well.</li>
+    </ul>
+
+    <h2 id="review">How the review measures your flight</h2>
+    <ul>
+      <li>You have crossed the fix once you pass within 1 NM of it.</li>
+      <li>Outbound time runs from over or abeam the fix until you start the turn inbound.</li>
+      <li>Inbound time runs from when you level the wings, for at least 3 seconds and within 60° of the inbound course, until you pass the fix.</li>
+      <li>Off course is the distance from the inbound course line, at roll-out and at the fix.</li>
+      <li>The entry you flew is recognised from your turns and your outbound heading. When a track fits two entries, the review names the suggested one.</li>
+      <li>Outbound legs shorter than 10 seconds are not counted as laps.</li>
+      <li>You are on course in an intercept once you stay within 2° at a VOR, or 5° at an NDB, and within 0.3 NM of the line, on a track within 10° of the course, for 5 seconds.</li>
+      <li>The deviation while tracking ignores the last 1 NM around the station, where the needle swings quickly.</li>
+    </ul>
+
+    <h2>What is simplified</h2>
+    <ul>
+      <li>The aircraft rolls into and out of a turn instantly, and speed changes at once.</li>
+      <li>Wind is constant. Directions are magnetic, with no variation or compass error.</li>
+      <li>There is no altitude. DME shows distance along the ground, without the slant range error described in IFH 9-19.</li>
+      <li>There is no zone of confusion over the station, no ADF dip in turns, and no signal loss.</li>
+      <li>Speed is true airspeed. Holding limits are published as indicated airspeed.</li>
+    </ul>
+
+    <h2>For the reviewing instructor</h2>
+    <p>The simulator follows the FAA handbook. We could not open ICAO Doc 8168 or the Indonesian AIP, ENR 1.5, so nothing below has been checked against them. Please decide these points before students use it.</p>
+    <table class="bebas">
+      <thead><tr><th scope="col">Point</th><th scope="col">Used here</th><th scope="col">To check</th></tr></thead>
+      <tbody class="bebas">
+        <tr><th scope="row">What decides the sector</th><td>The direction you approach from, IFH 10-12</td><td>ICAO is commonly taught by heading at the fix. In a crosswind the two can differ.</td></tr>
+        <tr><th scope="row">Near a sector line</th><td>Both entries are named within 5°</td><td>A 5° zone is commonly taught for ICAO. IFH does not mention one.</td></tr>
+        <tr><th scope="row">Which leg is timed</th><td>The inbound leg should be 1 or 1½ minutes, IFH 10-10</td><td>ICAO is commonly taught with a timed outbound leg.</td></tr>
+        <tr><th scope="row">Outbound drift</th><td>Calculated exactly for the wind</td><td>Three times the inbound correction is a common rule, credited to FAA AIM 5-3-8. IFH does not give a number.</td></tr>
+        <tr><th scope="row">Maximum holding speed</th><td>FAA figures, IFH 10-11</td><td>ICAO and Indonesian limits may be different.</td></tr>
+        <tr><th scope="row">Analog CDI full scale</th><td>12°, IFH 9-11</td><td>10° is also common. IFH 9-16 accepts 10° or 12° in the sensitivity check.</td></tr>
+        <tr><th scope="row">G1000 full scale</th><td>10° for two dots, reported by pilots</td><td>Check it on the aircraft: center the bar on a VOR, then turn the CRS 10° and see if it reaches the second dot.</td></tr>
+        <tr><th scope="row">On-course tolerance</th><td>2° at a VOR, 5° at an NDB, and 0.3 NM</td><td>These are our own choices.</td></tr>
+      </tbody>
+    </table>
+  </main>
+  <footer class="kaki"><p>Penerbang.id is study material and practice. It is not affiliated with DKPPU.</p></footer>
+</body>
+</html>
