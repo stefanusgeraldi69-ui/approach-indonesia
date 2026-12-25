@@ -6,7 +6,7 @@ import { createServer } from 'node:http';
 import { networkInterfaces } from 'node:os';
 import { dirname, extname, join, resolve, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { muatSoal, simpanReview, versiJawaban, versiPublik } from './soal.mjs';
+import { hitungSoal, muatSoal, simpanReview, versiJawaban, versiPublik } from './soal.mjs';
 
 const DI_SINI = dirname(fileURLToPath(import.meta.url));
 const PUBLIK = join(DI_SINI, 'public');
@@ -74,7 +74,7 @@ export function buatServer(folderSoal = FOLDER_SOAL) {
 
       if (req.method === 'GET') {
         if (pathname === '/data/config.json') {
-          return kirim(res, 200, { mode: 'lokal', holding: adaSimulator(), review: dariLaptopIni(req) });
+          return kirim(res, 200, { mode: 'lokal', holding: adaSimulator(), review: dariLaptopIni(req), jumlah: hitungSoal(await muatSoal(folderSoal)) });
         }
         if (pathname === '/data/soal.json') return kirim(res, 200, (await muatSoal(folderSoal)).map(versiPublik));
         const id = pathname.match(/^\/data\/jawaban\/([A-Z]{2}-\d{3})\.json$/)?.[1];

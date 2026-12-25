@@ -54,6 +54,11 @@ test('daftar soal tidak memuat kunci, pembahasan, atau rujukan', async () => {
   assert.doesNotMatch(teks, /kunci|pembahasan|Penjelasan|rujukan|catatanReview/);
 });
 
+test('jumlah soal per lisensi dan subjek ikut dikirim, tanpa kunci', async () => {
+  const config = await (await fetch(`${alamat}/data/config.json`)).json();
+  assert.deepEqual(config.jumlah, { PPL: { AL: 2, ME: 1 }, CPL: { AL: 2, ME: 1 } });
+});
+
 test('jawaban dikirim per soal, setelah diminta', async () => {
   assert.deepEqual(await (await fetch(`${alamat}/data/jawaban/AL-001.json`)).json(),
     { kunci: 'B', pembahasan: 'Penjelasan AL-001.', rujukan: 'CASR 91.3' });
@@ -116,7 +121,9 @@ test('situs hasil build hanya memuat soal contoh dan tidak membawa kunci di daft
     const daftar = await readFile(join(tujuan, 'data', 'soal.json'), 'utf8');
     assert.doesNotMatch(daftar, /kunci|pembahasan|Penjelasan/);
     assert.equal((await readdir(join(tujuan, 'data', 'jawaban'))).length, JSON.parse(daftar).length);
-    assert.deepEqual(JSON.parse(await readFile(join(tujuan, 'data', 'config.json'), 'utf8')).mode, 'demo');
+    const config = JSON.parse(await readFile(join(tujuan, 'data', 'config.json'), 'utf8'));
+    assert.equal(config.mode, 'demo');
+    assert.deepEqual(config.jumlah.PPL, { AL: 2, ME: 1 });
     assert.match(await readFile(join(tujuan, 'index.html'), 'utf8'), /noindex/);
   } finally { await rm(tujuan, { recursive: true, force: true }); }
 });

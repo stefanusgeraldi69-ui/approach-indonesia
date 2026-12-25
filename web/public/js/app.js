@@ -4,6 +4,7 @@ import { halamanDasar, halamanPersiapan } from './dasar.js';
 import { PROGRAM, config, muat, programAda } from './data.js';
 import { halamanDepan } from './depan.js';
 import * as h from './halaman.js';
+import { halamanHarga, halamanProgram } from './program.js';
 import { halamanJalur } from './jalur.js';
 import * as simpan from './simpan.js';
 import { halamanKuis, tinggalkanKuis } from './kuis.js';
@@ -18,7 +19,8 @@ const tombolMenu = document.getElementById('tombol-menu');
 const RUTE = {
   '': ['Your aviation journey starts here', halamanDepan, 'umum'],
   masuk: ['Masuk', halamanMasuk, 'umum'],
-  harga: ['Harga', h.halamanHarga, 'umum'],
+  program: ['Program', halamanProgram, 'umum'],
+  harga: ['Harga', halamanHarga, 'umum'],
   tes: ['Tes Potensi Terbang', halamanTes, 'umum'],
   persiapan: ['Persiapan sekolah pilot', halamanPersiapan, 'umum'],
   jalur: ['Jalur jadi pilot', halamanJalur, null],

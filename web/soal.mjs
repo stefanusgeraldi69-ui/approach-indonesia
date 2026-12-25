@@ -51,6 +51,18 @@ export const versiPublik = ({ id, subjek, topik, lisensi, tingkat, status, perta
   id, subjek, topik, lisensi, tingkat, status, pertanyaan, pilihan,
 });
 
+// Jumlah soal per lisensi dan subjek, untuk ditulis di halaman Program.
+export function hitungSoal(semua) {
+  const jumlah = {};
+  for (const { subjek, lisensi } of semua) {
+    for (const l of lisensi) {
+      jumlah[l] ??= {};
+      jumlah[l][subjek] = (jumlah[l][subjek] ?? 0) + 1;
+    }
+  }
+  return jumlah;
+}
+
 export const versiJawaban = ({ kunci, pembahasan, rujukan }) => ({ kunci, pembahasan, rujukan });
 
 // Menyimpan hasil review ke berkas Markdown. Hanya dipanggil dari halaman Review di laptop pemilik.

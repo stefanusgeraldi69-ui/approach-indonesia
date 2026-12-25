@@ -13,7 +13,7 @@
     // Dipasang sebelum halaman digambar, supaya tidak berkedip. Halaman umum selalu gelap;
     // tema terang hanya berlaku di ruang belajar. Lihat pasangTema() di js/app.js.
     let tema = 'gelap';
-    if (!/^#?\/?$|^#\/(masuk|harga|tes|persiapan|jalur)/.test(location.hash)) {
+    if (!/^#?\/?$|^#\/(masuk|program|harga|tes|persiapan|jalur)/.test(location.hash)) {
       try { tema = localStorage.getItem('penerbang-tema') ?? tema; } catch { /* penyimpanan diblokir */ }
     }
     document.documentElement.dataset.tema = tema;
@@ -27,9 +27,10 @@
       <button type="button" class="tombol-menu" id="tombol-menu" aria-expanded="false" aria-controls="menu">Menu</button>
       <nav id="menu" aria-label="Menu utama">
         <a href="#/tes">Tes potensi</a>
+        <a href="#/program">Program</a>
         <a href="#/persiapan">Persiapan sekolah pilot</a>
         <a href="#/jalur">Jalur jadi pilot</a>
-        <a href="#/harga">Program dan harga</a>
+        <a href="#/harga">Harga</a>
       </nav>
       <a class="tombol tombol-masuk" href="#/masuk">Masuk</a>
     </div>
