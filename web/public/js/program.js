@@ -34,10 +34,18 @@ export function cobaSoal(id) {
 
 // [yang bikin mentok, yang didapat di sini]
 const MENTOK = [
-  ['Buku yang dipakai membahas aturan Amerika.', 'Soal Air Law di sini disusun dari CASR. Aturan yang sering tertukar, seperti altimeter setting dan VFR malam, ikut dilatih.'],
+  ['Buku yang dipakai membahas aturan Amerika.', 'Soal Air Law di sini disusun dari CASR. Aturan yang berbeda, seperti altimeter setting dan VFR malam, ikut dilatih.'],
   ['Kunci jawabannya ada, alasannya tidak.', 'Tiap soal punya pembahasan berbahasa Indonesia, dengan nomor pasal atau halaman sumbernya. Kamu bisa membuka sumbernya sendiri.'],
   ['Holding hanya dibayangkan dari gambar.', 'Di simulator, kamu yang menerbangkannya. Atur anginnya, pilih VOR atau NDB, dan lihat jejak terbangmu setelah selesai.'],
   ['Rasa dikejar waktu baru muncul di ruang ujian.', `Simulasinya memakai format DKPPU: ${SOAL_UJIAN} soal, ${menitUjian} menit, batas lulus ${NILAI_LULUS}%. Waktunya jalan sejak soal pertama.`],
+];
+
+// [aturan, pasal, Indonesia, keterangan, Amerika, keterangan]
+const BEDA = [
+  ['Pindah ke altimeter 1013.2 mb', 'CASR 91.121', 'Mulai 13.000 kaki', 'di sebelah barat bujur 135° timur. Di sebelah timurnya mulai 18.000 kaki.', 'Mulai 18.000 kaki', 'di mana pun.'],
+  ['Terbang VFR malam', 'CASR 91.152', 'Dilarang', 'kecuali diizinkan Director.', 'Boleh', 'dengan syarat cuaca malam.'],
+  ['VFR cruising level', 'CASR 91.159', 'Empat kuadran', 'dibagi menurut magnetic track.', 'Dua bagian', 'timur dan barat.'],
+  ['Laporan tertulis kecelakaan', 'CASR 830.6', 'Ke KNKT', 'dalam 24 jam.', 'Ke NTSB', ''],
 ];
 
 // Contoh layar simulasi. Hanya pajangan, jadi disembunyikan dari pembaca layar.
@@ -105,7 +113,16 @@ export function halamanProgram(isi, [kode]) {
       el('p', { class: 'pengantar' }, 'Contohnya navigasi VOR dan holding. Semuanya bisa kamu coba di halaman ini, tanpa daftar.'),
       el('ol', { class: 'langkah-belajar' }, langkah().map(([judul, kata, peraga]) => el('li', {}, el('h3', {}, judul), el('p', {}, kata), peraga))))),
     bagianIsi,
-    el('section', { class: 'bagian' }, lebar(
+    el('section', { class: 'bagian', id: 'aturan' }, lebar(
+      el('h2', {}, 'Belajar aturan yang berlaku di sini.'),
+      el('p', { class: 'pengantar' }, 'Banyak buku pilot ditulis untuk aturan Amerika. Soal Air Law kami disusun dari CASR. Ini empat contoh bedanya.'),
+      el('table', { class: 'banding' },
+        el('thead', {}, el('tr', {}, ['Aturan', 'Indonesia', 'Amerika'].map((x) => el('th', { scope: 'col' }, x)))),
+        el('tbody', {}, BEDA.map(([aturan, pasal, id, idKet, us, usKet]) => el('tr', {},
+          el('th', { scope: 'row' }, aturan, el('small', {}, pasal)),
+          el('td', {}, el('strong', {}, id), idKet),
+          el('td', {}, el('strong', {}, us), usKet))))))),
+    el('section', { class: 'bagian abu' }, lebar(
       el('h2', {}, 'Yang kamu dapat hari ini, dan yang menyusul.'),
       el('p', { class: 'pengantar' }, 'Ditulis apa adanya, supaya kamu bisa menilai sebelum membayar.'),
       el('div', { class: 'dua-pintu' },
@@ -123,7 +140,7 @@ export function halamanProgram(isi, [kode]) {
           'Akun, supaya progresmu bisa dibuka di semua perangkat',
         ])))),
     ),
-    el('section', { class: 'bagian abu' }, lebar(
+    el('section', { class: 'bagian' }, lebar(
       el('h2', {}, 'Cocok untukmu?'),
       el('div', { class: 'dua-pintu' },
         el('div', {}, el('h3', {}, 'Cocok kalau kamu'), daftarPoin([
@@ -136,7 +153,7 @@ export function halamanProgram(isi, [kode]) {
           'mencari pengganti ground school. Pelatihan resmi tetap di sekolah penerbang',
           'baru mau mendaftar. Mulai dari persiapan sekolah pilot dulu',
         ]), tautan('Lihat persiapan sekolah pilot', '#/persiapan'))))),
-    el('section', { class: 'bagian ajakan' }, lebar(
+    el('section', { class: 'bagian abu ajakan' }, lebar(
       el('h2', {}, 'Coba dulu, putuskan nanti.'),
       el('p', { class: 'pengantar' }, 'Tidak perlu daftar dan tidak perlu kartu. Buka satu materi atau jawab satu soal.'),
       el('div', { class: 'aksi' }, tautan('Coba gratis', '#/dasbor', 'tombol utama'), tautan('Lihat harga', '#/harga')))));

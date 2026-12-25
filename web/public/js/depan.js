@@ -7,14 +7,6 @@ import { kartuOrientasi, sikap, soalOrientasi } from './tes.js';
 
 const lebar = (...anak) => el('div', { class: 'lebar' }, ...anak);
 
-// [aturan, pasal, Indonesia, keterangan, Amerika, keterangan]
-const BEDA = [
-  ['Pindah ke altimeter 1013.2 mb', 'CASR 91.121', 'Mulai 13.000 kaki', 'di sebelah barat bujur 135° timur. Di sebelah timurnya mulai 18.000 kaki.', 'Mulai 18.000 kaki', 'di mana pun.'],
-  ['Terbang VFR malam', 'CASR 91.152', 'Dilarang', 'kecuali diizinkan Director.', 'Boleh', 'dengan syarat cuaca malam.'],
-  ['VFR cruising level', 'CASR 91.159', 'Empat kuadran', 'dibagi menurut magnetic track.', 'Dua bagian', 'timur dan barat.'],
-  ['Laporan tertulis kecelakaan', 'CASR 830.6', 'Ke KNKT', 'dalam 24 jam.', 'Ke NTSB', ''],
-];
-
 const TANYA_JAWAB = [
   ['Apakah soalnya sama dengan soal ujian DKPPU?', 'Berbeda. Semua soal ditulis dari nol berdasarkan regulasi dan handbook yang terbuka untuk umum. Soal ujian asli dan soal bocoran tidak dipakai di sini.'],
   ['Siapa yang memeriksa soalnya?', 'Soal disusun dengan bantuan AI, lalu direview instruktur penerbang sebelum dinyatakan terbit. Di versi demo ini soalnya masih draft, dan statusnya tertulis di bawah tiap soal.'],
@@ -81,16 +73,7 @@ export function halamanDepan(isi) {
       el('p', { class: 'pengantar' }, 'Jawab satu soal Air Law ini. Pembahasan dan pasalnya langsung muncul, dan begitulah cara belajarnya di semua program.'),
       cobaSoal('AL-015'),
       el('div', { class: 'aksi' }, tautan('Lihat isi program', '#/program'), tautan('Lihat harga', '#/harga')))),
-    el('section', { class: 'bagian abu' }, lebar(
-      el('h2', {}, 'Terbang di sini, aturannya beda.'),
-      el('p', { class: 'pengantar' }, 'Banyak buku yang dipakai belajar ditulis untuk Amerika. Empat aturan ini paling sering tertukar.'),
-      el('table', { class: 'banding' },
-        el('thead', {}, el('tr', {}, ['Aturan', 'Indonesia', 'Amerika'].map((x) => el('th', { scope: 'col' }, x)))),
-        el('tbody', {}, BEDA.map(([aturan, pasal, id, idKet, us, usKet]) => el('tr', {},
-          el('th', { scope: 'row' }, aturan, el('small', {}, pasal)),
-          el('td', {}, el('strong', {}, id), idKet),
-          el('td', {}, el('strong', {}, us), usKet))))))),
-    el('section', { class: 'bagian', id: 'tanya' }, el('div', { class: 'lebar tanya' },
+    el('section', { class: 'bagian abu', id: 'tanya' }, el('div', { class: 'lebar tanya' },
       el('h2', {}, 'Yang sering ditanyakan.'),
       el('div', { class: 'tanya-jawab' }, TANYA_JAWAB.map(([q, j]) => el('details', {}, el('summary', {}, q, ikon('bawah')), el('p', {}, j)))))),
     el('section', { class: 'penutup' },

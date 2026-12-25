@@ -39,7 +39,8 @@ const MENU_APP = {
   calon: [['dasbor', 'rumah', 'Dasbor'], ['dasar', 'buku', 'Materi dasar'], ['jalur', 'sayap', 'Jalur jadi pilot']],
   siswa: [['dasbor', 'rumah', 'Dasbor'], ['materi', 'buku', 'Materi'], ['bank', 'daftar', 'Latihan soal'], ['simulasi', 'jam', 'Simulasi ujian'], ['statistik', 'grafik', 'Statistik']],
 };
-const INDUK = { holding: 'materi' };
+// Halaman yang tidak punya menu sendiri menandai menu induknya.
+const INDUK = { holding: 'materi', tes: 'persiapan', jalur: 'persiapan' };
 const MATERI = ['dasar', 'holding', 'jalur'];
 let ruang = 'umum';
 
@@ -63,7 +64,7 @@ function buka(pertama = false) {
   tutupMenu();
   document.title = `${judul} | Penerbang.id`;
   for (const a of document.querySelectorAll('#menu a, #menu-app a')) {
-    if (nama && a.getAttribute('href') === `#/${INDUK[nama] ?? nama}`) a.setAttribute('aria-current', 'page');
+    if (nama && [nama, INDUK[nama]].includes(a.getAttribute('href').slice(2))) a.setAttribute('aria-current', 'page');
     else a.removeAttribute('aria-current');
   }
   halaman(isi, bagian);
