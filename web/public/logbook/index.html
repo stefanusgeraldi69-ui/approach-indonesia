@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#000000">
+  <title>Logbook | Penerbang.id</title>
+  <link rel="icon" href="../ikon.svg" type="image/svg+xml">
+  <script>
+    // Dipasang sebelum halaman digambar, supaya tidak berkedip. Pilihannya sama dengan ruang belajar.
+    let tema = 'gelap';
+    try { tema = localStorage.getItem('penerbang-tema') ?? tema; } catch { /* penyimpanan diblokir */ }
+    document.documentElement.dataset.tema = tema;
+  </script>
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="gaya.css">
+</head>
+<body data-ruang="belajar">
+  <aside class="sisi-app">
+    <a class="merek" href="#/"><img src="../logo.svg" alt="Penerbang.id" width="127" height="26"></a>
+    <nav id="menu-app" aria-label="Logbook">
+      <div class="atas-menu"></div>
+      <div class="bawah">
+        <button type="button" class="tombol-tema">
+          <svg class="bulan" viewBox="0 0 20 20" aria-hidden="true"><path d="M16.5 12.2A7 7 0 0 1 7.8 3.5a7 7 0 1 0 8.7 8.7z"/></svg>
+          <svg class="matahari" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 6.500a3.500 3.500 0 1 0 0 7 3.500 3.500 0 0 0 0-7zM10 2v1.500M10 16.500V18M2 10h1.500M16.500 10H18M4.300 4.300l1.100 1.100M14.600 14.600l1.100 1.100M4.300 15.700l1.100-1.100M14.600 5.400l1.100-1.100"/></svg>
+          <span></span>
+        </button>
+      </div>
+    </nav>
+  </aside>
+  <main id="isi" tabindex="-1">
+    <noscript><p class="lebar halaman">Aktifkan JavaScript di browser untuk memakai logbook.</p></noscript>
+  </main>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
