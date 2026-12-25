@@ -273,6 +273,12 @@ kbd { padding: 0 .375rem; border-radius: .375rem; background: var(--isi); font: 
 }
 @media (max-width: 560px) {
   .kepala h1 { display: none; }
+  .kepala { gap: .75rem; padding: 0 1rem; }
+  .kepala nav { gap: 1rem; font-size: .8125rem; white-space: nowrap; }
+  #tombol-tik { display: none; } /* pintasan keyboard */
+  .softkey { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .softkey button { min-height: 2.25rem; }
+  .terbang { padding: 0 .75rem; }
   .panel, .tanpa-peta .panel, .saran { grid-template-columns: 1fr; }
   .baris { flex-wrap: wrap; padding: .5rem 0; }
 }
