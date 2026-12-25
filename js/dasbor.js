@@ -21,10 +21,10 @@ const daftarRingkas = (lisensi) => subjekUntuk(lisensi)
 
 export function halamanMasuk(isi) {
   isi.replaceChildren(el('div', { class: 'lebar halaman masuk' },
-    el('h1', {}, 'Masuk ke ruang belajar'),
+    el('h1', {}, 'Masuk ke Penerbang.id'),
     el('p', { class: 'pengantar' }, 'Nanti di sini kamu masuk dengan email setelah berlangganan. Akunnya belum dibuka, jadi sekarang semua orang bisa langsung mencoba.'),
-    tautan('Masuk tanpa akun', '#/dasbor', 'tombol utama'),
-    el('p', { class: 'kecil' }, 'Progresmu disimpan di browser ini saja.')));
+    el('div', { class: 'aksi' }, tautan('Buka ruang belajar', '#/dasbor', 'tombol utama'), tautan('Buka logbook', 'logbook/')),
+    el('p', { class: 'kecil' }, 'Progres belajar dan catatan terbangmu disimpan di browser ini saja.')));
 }
 
 // ---------- Dasbor ----------
@@ -41,7 +41,9 @@ export function halamanPilih(isi) {
     el('h1', {}, 'Kamu sedang di tahap mana?'),
     el('p', { class: 'pengantar' }, 'Isi dasbornya menyesuaikan pilihanmu. Bisa diganti kapan saja.'),
     el('section', {}, el('h2', {}, 'Mau daftar sekolah pilot'), el('ul', { class: 'grup' }, pilihan(calon))),
-    el('section', {}, el('h2', {}, 'Sudah siswa pilot'), el('ul', { class: 'grup' }, siswa.map(pilihan)))));
+    el('section', {}, el('h2', {}, 'Sudah siswa pilot'), el('ul', { class: 'grup' }, siswa.map(pilihan))),
+    el('section', {}, el('h2', {}, 'Sudah jadi pilot'), el('ul', { class: 'grup' }, el('li', {}, el('a', { class: 'baris', href: 'logbook/' },
+      el('span', { class: 'nama' }, el('strong', {}, 'Logbook'), el('small', {}, 'Catat jam terbang dan cetak logbook pribadi')), ikon('kanan')))))));
 }
 
 function langkahBerikut(daftar, lisensi) {

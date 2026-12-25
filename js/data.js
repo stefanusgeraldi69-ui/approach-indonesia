@@ -37,11 +37,11 @@ export const LISENSI = [
 
 // Keadaan isi tiap program ditulis apa adanya, supaya pembeli tahu yang sudah dan belum ada.
 export const PROGRAM = [
-  { kode: 'calon', nama: 'Persiapan sekolah pilot', untuk: 'Baru mau mendaftar dan belum tahu apa-apa', isi: 'Materi dasar interaktif dan PDF', catatan: 'Sebagian materinya masih ditulis.' },
-  { kode: 'PPL', nama: 'Program PPL', untuk: 'Siswa yang mengejar Private Pilot License', isi: 'Latihan soal, simulasi, dan materi' },
-  { kode: 'CPL', nama: 'Program CPL', untuk: 'Siswa yang lanjut ke Commercial Pilot License', isi: 'Latihan soal, simulasi, dan materi', catatan: 'Sebagian besar soalnya masih sama dengan PPL. Soal khusus CPL sedang ditulis.' },
-  { kode: 'IR', nama: 'Program IR', untuk: 'Pilot yang mengambil Instrument Rating', isi: 'Latihan soal, simulasi, dan materi holding', catatan: 'Soal khusus IR sedang ditulis.' },
-  { kode: 'ATPL', nama: 'Program ATPL', untuk: 'Pilot yang menyiapkan Airline Transport Pilot License', isi: 'Bank soal ATPL', catatan: 'Menyusul. Belum ada soal yang bisa dibuka.' },
+  { kode: 'calon', nama: 'Persiapan sekolah pilot', untuk: 'Baru mau mendaftar dan belum tahu apa-apa' },
+  { kode: 'PPL', nama: 'Program PPL', untuk: 'Siswa yang mengejar Private Pilot License' },
+  { kode: 'CPL', nama: 'Program CPL', untuk: 'Siswa yang lanjut ke Commercial Pilot License', catatan: 'Sebagian besar soalnya masih sama dengan PPL. Soal khusus CPL sedang ditulis.' },
+  { kode: 'IR', nama: 'Program IR', untuk: 'Pilot yang mengambil Instrument Rating', catatan: 'Soal khusus IR sedang ditulis.' },
+  { kode: 'ATPL', nama: 'Program ATPL', untuk: 'Pilot yang menyiapkan Airline Transport Pilot License', catatan: 'Menyusul. Belum ada soal yang bisa dibuka.' },
 ];
 export const programAda = (kode) => kode === 'calon' || soalUntuk(kode).length > 0;
 
@@ -50,7 +50,7 @@ export const namaSubjek = (kode) => SUBJEK.find((s) => s.kode === kode)?.nama ??
 // Principles of Flight tidak diujikan untuk IR (SE DJPU 05/2025).
 export const subjekUntuk = (lisensi) => SUBJEK.filter((s) => lisensi !== 'IR' || s.kode !== 'PF');
 
-export let config = { mode: 'demo', holding: false, review: false };
+export let config = { mode: 'demo', holding: false, review: false, jumlah: {} };
 export let bank = new Map();
 const jawaban = new Map();
 
@@ -65,7 +65,7 @@ async function ambil(jalur, opsi) {
 
 export async function muat() {
   const [c, soal] = await Promise.all([ambil('data/config.json'), ambil('data/soal.json')]);
-  config = c;
+  config = { ...config, ...c };
   bank = new Map(soal.map((s) => [s.id, s]));
 }
 

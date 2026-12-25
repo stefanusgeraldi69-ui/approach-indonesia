@@ -254,9 +254,9 @@ const MENYUSUL = [
   ['OP', 'Mengenal bandara', 'Runway, taxiway, apron, dan arti lampunya'],
 ];
 
-export const daftarMateri = () => el('ul', { class: 'grup daftar-bank' },
+export const daftarMateri = (denganJalur = true) => el('ul', { class: 'grup daftar-bank' },
   [...Object.entries(MATERI_DASAR).map(([k, m]) => [`#/dasar/${k}`, m.gambar, m.nama, m.ringkas, simpan.materiDibuka(k) ? 'Sudah dibuka' : 'Interaktif dan PDF']),
-    ['#/jalur', 'AL', 'Jalur jadi pilot di Indonesia', 'Urutan lisensi, umur, jam terbang, dan pemeriksaan kesehatan', 'Panduan gratis']]
+    ...(denganJalur ? [['#/jalur', 'AL', 'Jalur jadi pilot di Indonesia', 'Urutan lisensi, umur, jam terbang, dan pemeriksaan kesehatan', 'Panduan gratis']] : [])]
     .map(([tujuan, gambar, nama, ringkas, jenis]) => el('li', {}, el('a', { class: 'baris', href: tujuan }, lambang(gambar),
       el('span', { class: 'nama' }, el('strong', {}, nama), el('small', {}, ringkas)), el('span', { class: 'capaian' }, jenis), ikon('kanan')))));
 const daftarMenyusul = () => el('ul', { class: 'grup daftar-bank' }, MENYUSUL.map(([g, a, b]) => el('li', {}, el('div', { class: 'baris segera' }, lambang(g), el('span', { class: 'nama' }, el('strong', {}, a), el('small', {}, b))))));
@@ -288,10 +288,14 @@ export function halamanDasar(isi, [id]) {
 export function halamanPersiapan(isi) {
   isi.replaceChildren(el('div', { class: 'lebar halaman persiapan' },
     el('h1', {}, 'Masuk sekolah pilot dengan bekal.'),
-    el('p', { class: 'pengantar' }, 'Untuk kamu yang baru mau mendaftar dan belum tahu apa-apa soal penerbangan. Sembilan materi paling dasar, dijelaskan pelan-pelan, dengan gambar yang bisa kamu mainkan sendiri.'),
-    el('div', { class: 'aksi' }, tautan('Mulai materi pertama', '#/mulai/calon', 'tombol utama'), tautan('Tes potensi terbangmu', '#/tes')),
-    el('section', {}, el('h2', {}, 'Kenapa pesawat bisa terbang?'), el('p', { class: 'pengantar' }, 'Contoh isinya. Buat pesawatnya naik, lalu cari tahu kapan sayapnya menyerah.'), mainLift()),
-    el('section', {}, el('h2', {}, 'Isi programnya'), daftarMateri(), el('h3', { class: 'sub' }, 'Menyusul'), daftarMenyusul()),
+    el('p', { class: 'pengantar' }, 'Untuk kamu yang baru mau mendaftar dan belum tahu apa-apa soal penerbangan. Mulai dari mana saja.'),
+    el('div', { class: 'tiga-pintu' }, [
+      ['Tes potensi terbang', 'Empat tes singkat: koordinasi, orientasi ruang, memori, dan multitasking. Gratis, sekitar lima menit.', tautan('Mulai tes', '#/tes')],
+      ['Materi dasar', 'Dijelaskan pelan-pelan, dengan gambar yang bisa kamu mainkan sendiri. Tiga materi sudah bisa dibuka, lima menyusul.', tautan('Mulai materi pertama', '#/mulai/calon', 'tombol utama')],
+      ['Jalur jadi pilot', 'Urutan lisensinya dari awal, lengkap dengan umur, jam terbang, dan syarat tiap tahap.', tautan('Lihat jalurnya', '#/jalur')],
+    ].map(([judul, kata, tuju]) => el('div', {}, el('h2', {}, judul), el('p', {}, kata), tuju))),
+    el('section', {}, el('h2', {}, 'Kenapa pesawat bisa terbang?'), el('p', { class: 'pengantar' }, 'Contoh materinya. Buat pesawatnya naik, lalu cari tahu kapan sayapnya menyerah.'), mainLift()),
+    el('section', {}, el('h2', {}, 'Isi materi dasarnya'), daftarMateri(false), el('h3', { class: 'sub' }, 'Menyusul'), daftarMenyusul()),
     el('section', { class: 'tanya' }, el('h2', {}, 'Sebelum kamu mulai'), el('div', { class: 'tanya-jawab' }, [
       ['Apakah ini menjamin saya diterima?', 'Tidak. Tiap sekolah punya seleksi sendiri. Program ini memberi pengetahuan dasar supaya kamu tidak mulai dari nol saat tes masuk, wawancara, atau hari pertama belajar.'],
       ['Apakah ada bocoran soal seleksi?', 'Tidak ada. Semua materi ditulis sendiri dari buku dan aturan yang terbuka untuk umum.'],

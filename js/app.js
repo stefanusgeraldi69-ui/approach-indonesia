@@ -4,6 +4,7 @@ import { halamanDasar, halamanPersiapan } from './dasar.js';
 import { PROGRAM, config, muat, programAda } from './data.js';
 import { halamanDepan } from './depan.js';
 import * as h from './halaman.js';
+import { halamanHarga, halamanProgram } from './program.js';
 import { halamanJalur } from './jalur.js';
 import * as simpan from './simpan.js';
 import { halamanKuis, tinggalkanKuis } from './kuis.js';
@@ -18,7 +19,8 @@ const tombolMenu = document.getElementById('tombol-menu');
 const RUTE = {
   '': ['Your aviation journey starts here', halamanDepan, 'umum'],
   masuk: ['Masuk', halamanMasuk, 'umum'],
-  harga: ['Harga', h.halamanHarga, 'umum'],
+  program: ['Program', halamanProgram, 'umum'],
+  harga: ['Harga', halamanHarga, 'umum'],
   tes: ['Tes Potensi Terbang', halamanTes, 'umum'],
   persiapan: ['Persiapan sekolah pilot', halamanPersiapan, 'umum'],
   jalur: ['Jalur jadi pilot', halamanJalur, null],
@@ -35,9 +37,10 @@ const RUTE = {
 };
 const MENU_APP = {
   calon: [['dasbor', 'rumah', 'Dasbor'], ['dasar', 'buku', 'Materi dasar'], ['jalur', 'sayap', 'Jalur jadi pilot']],
-  siswa: [['dasbor', 'rumah', 'Dasbor'], ['materi', 'buku', 'Materi'], ['bank', 'daftar', 'Latihan soal'], ['simulasi', 'jam', 'Simulasi ujian'], ['statistik', 'grafik', 'Statistik']],
+  siswa: [['dasbor', 'rumah', 'Dasbor'], ['materi', 'buku', 'Materi'], ['bank', 'daftar', 'Latihan soal'], ['simulasi', 'jam', 'Simulasi ujian'], ['statistik', 'grafik', 'Statistik'], ['holding/index.html', 'bidik', 'Simulator holding'], ['logbook/', 'sayap', 'Logbook']],
 };
-const INDUK = { holding: 'materi' };
+// Halaman yang tidak punya menu sendiri menandai menu induknya.
+const INDUK = { holding: 'materi', tes: 'persiapan', jalur: 'persiapan' };
 const MATERI = ['dasar', 'holding', 'jalur'];
 let ruang = 'umum';
 
@@ -61,7 +64,7 @@ function buka(pertama = false) {
   tutupMenu();
   document.title = `${judul} | Penerbang.id`;
   for (const a of document.querySelectorAll('#menu a, #menu-app a')) {
-    if (nama && a.getAttribute('href') === `#/${INDUK[nama] ?? nama}`) a.setAttribute('aria-current', 'page');
+    if (nama && [nama, INDUK[nama]].includes(a.getAttribute('href').slice(2))) a.setAttribute('aria-current', 'page');
     else a.removeAttribute('aria-current');
   }
   halaman(isi, bagian);
@@ -82,7 +85,9 @@ bawah.prepend(el('a', { href: '#/pilih' }, ikon('daftar'), 'Ganti program'));
 function pasangMenu() {
   const kode = simpan.program();
   const daftar = kode ? MENU_APP[kode === 'calon' ? 'calon' : 'siswa'] : [];
-  utama.replaceChildren(...daftar.map(([rute, gambar, nama]) => el('a', { href: `#/${rute}` }, ikon(gambar), nama)));
+  // Alamat yang memuat garis miring adalah halaman tersendiri, bukan rute di sini.
+  utama.replaceChildren(...daftar.filter(([rute]) => rute !== 'holding/index.html' || config.holding)
+    .map(([rute, gambar, nama]) => el('a', { href: rute.includes('/') ? rute : `#/${rute}` }, ikon(gambar), nama)));
 }
 bawah.append(el('a', { href: '#/' }, ikon('keluar'), 'Halaman depan'));
 
