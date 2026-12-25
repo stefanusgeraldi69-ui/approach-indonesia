@@ -54,7 +54,7 @@ export function halamanDepan(isi) {
     pembuka,
     el('section', { class: 'bagian', id: 'tahap' }, lebar(
       el('h2', {}, 'Kamu sedang di tahap mana?'),
-      el('div', { class: 'dua-pintu' },
+      el('div', { class: 'tiga-pintu' },
         el('div', {},
           el('h3', {}, 'Mau daftar sekolah pilot'),
           el('p', {}, 'Kenali dunia penerbangan dari nol: alfabet pilot, arah, dan kenapa pesawat bisa terbang. Cek juga umur dan syarat lisensinya.'),
@@ -62,7 +62,11 @@ export function halamanDepan(isi) {
         el('div', {},
           el('h3', {}, 'Sudah siswa pilot'),
           el('p', {}, 'Pilih program sesuai lisensi yang kamu kejar. Lihat isinya dulu, lalu coba soalnya.'),
-          el('div', { class: 'aksi' }, LISENSI.map((l) => tautan(l.kode, `#/program/${l.kode}`))))))),
+          el('div', { class: 'aksi' }, LISENSI.map((l) => tautan(l.kode, `#/program/${l.kode}`)))),
+        el('div', {},
+          el('h3', {}, 'Sudah jadi pilot'),
+          el('p', {}, 'Catat jam terbangmu di logbook pribadi, lalu cetak dalam format buku. Untuk airline, charter, dan instruktur.'),
+          el('div', { class: 'aksi' }, tautan('Buka logbook', 'logbook/')))))),
     el('section', { class: 'bagian abu', id: 'potensi' }, lebar(
       el('h2', {}, 'Punya bakat terbang? Coba dulu.'),
       el('p', { class: 'pengantar' }, 'Ini satu contoh dari empat tes: koordinasi, orientasi ruang, memori, dan multitasking. Gratis, sekitar lima menit, dan tidak perlu tahu apa pun soal penerbangan.'),

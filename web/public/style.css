@@ -226,7 +226,7 @@ main:has(> .halaman) { background: var(--abu); padding-bottom: 6rem; }
 .dua-pintu p { max-width: 30rem; margin: .75rem 0 1.75rem; font-size: 1.125rem; color: var(--redup); }
 .tiga-pintu { display: grid; margin-top: 3rem; }
 .tiga-pintu > div { display: grid; align-content: start; justify-items: start; padding-block: 2rem; border-top: 1px solid var(--garis); }
-.tiga-pintu h2 { font-size: 1.625rem; letter-spacing: -.02em; line-height: 1.2; }
+.tiga-pintu :is(h2, h3) { font-size: 1.625rem; letter-spacing: -.02em; line-height: 1.2; }
 .tiga-pintu p { max-width: 30rem; margin: .625rem 0 1.5rem; color: var(--redup); }
 #potensi .coba-tes { margin-block: 2.5rem; }
 #contoh .aksi { margin-top: 2rem; }
@@ -735,7 +735,7 @@ p + table { margin-top: 1.25rem; }
   .dua-pintu > div + div { padding-left: 4rem; border-left: 1px solid var(--garis); }
   .dua-pintu > div:first-child { padding-right: 4rem; }
   .tiga-pintu { grid-template-columns: repeat(3, 1fr); }
-  .tiga-pintu > div { grid-template-rows: auto 1fr auto; align-content: stretch; padding: 0 2.5rem; border: 0; border-left: 1px solid var(--garis); }
+  .tiga-pintu > div { grid-row: span 3; grid-template-rows: subgrid; padding: 0 2.5rem; border: 0; border-left: 1px solid var(--garis); }
   .tiga-pintu > div:first-child { padding-left: 0; border-left: 0; }
   .tiga-pintu > div:last-child { padding-right: 0; }
   .langkah-lisensi li { grid-template-columns: 13rem 1.2fr 1fr; }

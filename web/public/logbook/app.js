@@ -1,5 +1,6 @@
 // Rute, menu, beranda, dan daftar penerbangan logbook.
 import { el, ikon, pesanGalat, tautan } from '../js/alat.js';
+import { program } from '../js/simpan.js';
 import { halamanAtur, halamanMulai } from './atur.js';
 import { halamanCatat } from './catat.js';
 import { buka, data } from './gudang.js';
@@ -124,7 +125,8 @@ tombolTema.addEventListener('click', () => {
   try { localStorage.setItem('penerbang-tema', tema); } catch { /* temanya tetap berganti, hanya tidak diingat */ }
 });
 pasangTema(document.documentElement.dataset.tema);
-document.querySelector('.bawah').append(el('a', { href: '../#/' }, ikon('keluar'), 'Halaman depan'));
+// Hanya untuk yang juga memakai ruang belajar. Pengguna logbook saja tidak melihatnya.
+document.querySelector('.bawah').append(program() ? el('a', { href: '../#/dasbor' }, ikon('buku'), 'Ruang belajar') : '', el('a', { href: '../#/' }, ikon('keluar'), 'Halaman depan'));
 
 try {
   await buka();

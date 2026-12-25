@@ -37,7 +37,7 @@ const RUTE = {
 };
 const MENU_APP = {
   calon: [['dasbor', 'rumah', 'Dasbor'], ['dasar', 'buku', 'Materi dasar'], ['jalur', 'sayap', 'Jalur jadi pilot']],
-  siswa: [['dasbor', 'rumah', 'Dasbor'], ['materi', 'buku', 'Materi'], ['bank', 'daftar', 'Latihan soal'], ['simulasi', 'jam', 'Simulasi ujian'], ['statistik', 'grafik', 'Statistik']],
+  siswa: [['dasbor', 'rumah', 'Dasbor'], ['materi', 'buku', 'Materi'], ['bank', 'daftar', 'Latihan soal'], ['simulasi', 'jam', 'Simulasi ujian'], ['statistik', 'grafik', 'Statistik'], ['holding/index.html', 'bidik', 'Simulator holding'], ['logbook/', 'sayap', 'Logbook']],
 };
 // Halaman yang tidak punya menu sendiri menandai menu induknya.
 const INDUK = { holding: 'materi', tes: 'persiapan', jalur: 'persiapan' };
@@ -85,7 +85,9 @@ bawah.prepend(el('a', { href: '#/pilih' }, ikon('daftar'), 'Ganti program'));
 function pasangMenu() {
   const kode = simpan.program();
   const daftar = kode ? MENU_APP[kode === 'calon' ? 'calon' : 'siswa'] : [];
-  utama.replaceChildren(...daftar.map(([rute, gambar, nama]) => el('a', { href: `#/${rute}` }, ikon(gambar), nama)));
+  // Alamat yang memuat garis miring adalah halaman tersendiri, bukan rute di sini.
+  utama.replaceChildren(...daftar.filter(([rute]) => rute !== 'holding/index.html' || config.holding)
+    .map(([rute, gambar, nama]) => el('a', { href: rute.includes('/') ? rute : `#/${rute}` }, ikon(gambar), nama)));
 }
 bawah.append(el('a', { href: '#/' }, ikon('keluar'), 'Halaman depan'));
 
