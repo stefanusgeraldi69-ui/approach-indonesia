@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import {
   bearingKe, bedaSudut, cdi, diCourse, entry, holdingUntukAngin, intercept, jarak, kecepatanDarat, koreksiAngin, lajuBelok,
   langkah, norm, polaAngin, polaNominal, posisiDari, radialDari, radiusBelok, relativeBearing, saatnyaBelok, toFrom, bankUntuk,
-  dariHidung, trenHeading,
+  dariHidung, trenHeading, CDI_HSI,
 } from './public/holding/hitung.js';
 import { buatPenilaiIntercept, ulasHolding } from './public/holding/ulasan.js';
 
@@ -167,6 +167,13 @@ test('angin dari barat menggeser pesawat ke timur sebesar laju kali waktu', () =
   const g = kecepatanDarat(0, 100, { dari: 270, laju: 20 });
   dekat(g.track, 11.31, 0.01);
   dekat(g.gs, 101.98, 0.01);
+});
+
+test('HSI G1000: dua titik = 10 derajat, dan jarum analog tetap 12 derajat', () => {
+  assert.equal(cdi(0, 180 + 5, CDI_HSI), 5);        // satu titik
+  assert.equal(cdi(0, 180 + 11, CDI_HSI), 10);      // mentok di titik kedua
+  assert.equal(cdi(0, 180 - 40, CDI_HSI), -10);
+  assert.equal(cdi(0, 180 + 11), 11);
 });
 
 test('tren belokan HSI: 18 derajat pada standard rate, lebih pendek saat batas bank tercapai, nol saat lurus', () => {

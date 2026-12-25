@@ -36,7 +36,8 @@
       <tbody class="bebas">
         <tr><th scope="row">Heading</th><td>Drag or click the heading indicator, or the outer ring of the HSI, or use the buttons</td><td><kbd>←</kbd> <kbd>→</kbd> 5°, with <kbd>Shift</kbd> 1°</td></tr>
         <tr><th scope="row">OBS, or CRS on the G1000</th><td>Drag the VOR card, or the centre of the HSI, or use the buttons</td><td><kbd>,</kbd> <kbd>.</kbd> 5°, with <kbd>Shift</kbd> 1°</td></tr>
-        <tr><th scope="row">Sync HDG, Center CDI, BRG1</th><td>Buttons, G1000 only. Sync sets the bug to your present heading. Center sets the CRS direct to the VOR. BRG1 shows or hides the bearing pointer.</td><td>None</td></tr>
+        <tr><th scope="row">HDG and CRS push, G1000</th><td>Click the middle of the HDG or CRS control. HDG sets the bug to your present heading. CRS turns the course to the station and centers the deviation bar.</td><td>None</td></tr>
+        <tr><th scope="row">Softkeys, G1000</th><td>PFD opens WIND, DME, BRG1 and BRG2. TMR/REF opens the timer. Dimmed softkeys exist on the G1000 but do nothing here.</td><td><kbd>T</kbd> opens and starts the timer</td></tr>
         <tr><th scope="row">Airspeed</th><td>Buttons in the bottom bar</td><td><kbd>↑</kbd> <kbd>↓</kbd></td></tr>
         <tr><th scope="row">Pause</th><td>Play or Pause</td><td><kbd>Space</kbd></td></tr>
         <tr><th scope="row">Time 1×, 2×, 4×, 8×</th><td>Buttons</td><td><kbd>1</kbd> <kbd>2</kbd> <kbd>4</kbd> <kbd>8</kbd></td></tr>
@@ -74,13 +75,26 @@
     </table>
 
     <h2>The G1000 display</h2>
-    <p>This is our own drawing in the style of a G1000, made for holding and intercept practice. It is not Garmin software and does not replace the pilot's guide for your aircraft. G1000 and Garmin are trademarks of Garmin Ltd., which has no connection with this site.</p>
+    <p>This is our own drawing in the style of a G1000. It is not Garmin software and does not replace the pilot's guide for your aircraft. G1000 and Garmin are trademarks of Garmin Ltd., which has no connection with this site. The behaviour below follows the <a href="https://static.garmin.com/pumac/190-00498-08_0A_Web.pdf" target="_blank" rel="noopener">Garmin G1000 Pilot's Guide for Cessna Nav III</a>, 190-00498-08 Rev. A. Other aircraft and software versions differ.</p>
+    <table>
+      <thead><tr><th scope="col">Part</th><th scope="col">What it does</th><th scope="col">Page</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">HSI</th><td>The card turns so your heading is at the top. The magenta diamond is your ground track. The light blue bug is the selected heading.</td><td>57, 58</td></tr>
+        <tr><th scope="row">HDG and CRS knobs</th><td>Turn to set. Push HDG to match the bug to your heading. Push CRS to center the deviation bar with the course to the station.</td><td>58</td></tr>
+        <tr><th scope="row">Turn rate</th><td>The magenta line ends at the heading you will have in 6 seconds. The ticks are half standard rate and standard rate, which is 18°.</td><td>60</td></tr>
+        <tr><th scope="row">Bearing pointers</th><td>BRG1 is a single line and BRG2 a double line. Each press of the softkey changes the source: NAV, GPS, ADF, then off. A white ring separates them from the deviation bar. NAV1 also shows distance and identifier, and the ADF shows only its frequency. The pointer disappears when its source has no signal, and NAV or GPS then shows NO DATA.</td><td>60, 61</td></tr>
+        <tr><th scope="row">Deviation bar</th><td>Green for a VOR. Full scale is two dots. Without a valid signal the bar and TO/FROM disappear, so with only an NDB you fly the bearing pointer.</td><td>57, 62</td></tr>
+        <tr><th scope="row">Wind</th><td>Option 1 shows headwind or tailwind and crosswind. Option 2 shows an arrow and speed. Option 3 adds the direction.</td><td>71</td></tr>
+        <tr><th scope="row">Timer</th><td>Hours, minutes and seconds, with START, STOP and RESET.</td><td>41, 42, 51</td></tr>
+        <tr><th scope="row">Ground speed and track</th><td>These numbers belong to the bar at the top of the MFD, so here they are above the map.</td><td>38</td></tr>
+      </tbody>
+    </table>
     <ul>
-      <li>Green is the VOR, cyan is the heading you select, and magenta is your ground track and turn trend.</li>
-      <li>BRG1 is the light blue single-line pointer. It points to the VOR, or to the NDB through the ADF. Its tail shows your radial or QDR.</li>
-      <li>For an NDB there is no deviation bar and no distance. The course pointer stays as a reminder of the course you set.</li>
-      <li>Two dots are full deflection. It uses the same 12° as the analog VOR, so each dot is 6°.</li>
-      <li>Altitude is fixed at 5,000 ft and the speed tape shows true airspeed, because the simulator has no altitude. Pitch, vertical speed, GPS navigation, flight plans, the autopilot and failures are not included.</li>
+      <li>The guide says the VOR deviation bar moves like a mechanical CDI, but gives no number. We use 10° for two dots, so 5° for each dot, because that is what G1000 pilots report. The analog VOR here uses 12° from IFH 9-11.</li>
+      <li>The NAV, ADF and COM frequencies and the identifier TRN are invented for practice.</li>
+      <li>BRG1 and the wind are already on when you start. On the aircraft you select them yourself.</li>
+      <li>There is no altimeter or vertical speed indicator, because the simulator has no altitude. The speed tape shows true airspeed and has no colour ranges.</li>
+      <li>The arc HSI, GPS navigation, flight plans, the autopilot and failures are not included.</li>
     </ul>
 
     <h2>Worked out by the simulator, not by the handbook</h2>
@@ -124,8 +138,8 @@
         <tr><th scope="row">Which leg is timed</th><td>The inbound leg should be 1 or 1½ minutes, IFH 10-10</td><td>ICAO is commonly taught with a timed outbound leg.</td></tr>
         <tr><th scope="row">Outbound drift</th><td>Calculated exactly for the wind</td><td>Three times the inbound correction is a common rule, credited to FAA AIM 5-3-8. IFH does not give a number.</td></tr>
         <tr><th scope="row">Maximum holding speed</th><td>FAA figures, IFH 10-11</td><td>ICAO and Indonesian limits may be different.</td></tr>
-        <tr><th scope="row">CDI full scale</th><td>12°, IFH 9-11</td><td>10° is also common. IFH 9-16 accepts 10° or 12° in the sensitivity check.</td></tr>
-        <tr><th scope="row">G1000 display</th><td>Layout from IFH Fig. 9-14, trend from IFH 6-26</td><td>Compare it with the pilot's guide for your aircraft: the degrees for two dots, the HDG and CRS knob functions, and what the HSI shows with only an ADF.</td></tr>
+        <tr><th scope="row">Analog CDI full scale</th><td>12°, IFH 9-11</td><td>10° is also common. IFH 9-16 accepts 10° or 12° in the sensitivity check.</td></tr>
+        <tr><th scope="row">G1000 full scale</th><td>10° for two dots, reported by pilots</td><td>Check it on the aircraft: center the bar on a VOR, then turn the CRS 10° and see if it reaches the second dot.</td></tr>
         <tr><th scope="row">On-course tolerance</th><td>2° at a VOR, 5° at an NDB, and 0.3 NM</td><td>These are our own choices.</td></tr>
       </tbody>
     </table>

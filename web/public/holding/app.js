@@ -1,10 +1,10 @@
 // Alur simulator: setelan, terbang, lalu ulasan. Hitungannya ada di hitung.js dan ulasan.js.
 import {
-  CDI_PENUH, arahBelok, bankUntuk, bearingKe, bedaSudut, dariHidung, diCourse, entry, holdingUntukAngin, intercept, jarak, kecepatanDarat,
+  CDI_HSI, CDI_PENUH, arahBelok, bankUntuk, bearingKe, bedaSudut, dariHidung, diCourse, entry, holdingUntukAngin, intercept, jarak, kecepatanDarat,
   koreksiAngin, lajuBelok, langkah, norm, polaAngin, polaNominal, posisiDari, radialDari, relativeBearing, saatnyaBelok,
 } from './hitung.js';
 import { buatInstrumen, menit, sudutPada } from './instrumen.js';
-import { buatPfd } from './g1000.js';
+import { buatPfd, buatSoftkey } from './g1000.js';
 import { buatPeta } from './peta.js';
 import { buatPenilaiIntercept, ulasHolding } from './ulasan.js';
 
@@ -18,7 +18,7 @@ const setelan = {
   mode: 'holding', kokpit: 'analog', stasiun: 'VOR', course: 360, belok: 'R', kaki: 60, arah: 'inbound', sudut: null,
   mulai: 'random', radialMulai: 220, jarakMulai: 7, tas: 100, bank: 30, angin: { dari: 270, laju: 10 },
 };
-const tampil = { peta: true, saran: true, sektor: true, brg: true };
+const tampil = { peta: true, saran: true, sektor: true };
 let bersihkan = () => {};
 
 // ---------- Alat kecil ----------
@@ -229,13 +229,15 @@ function halamanTerbang(asli, awal) {
   const holding = st.mode === 'holding';
   const vor = st.stasiun === 'VOR';
   const kaca = st.kokpit === 'g1000';
-  const [OBS, JARUM] = kaca ? ['CRS', 'deviation bar'] : ['OBS', 'needle'];
+  const [OBS, JARUM, MENTOK, TITIK] = kaca ? ['CRS', 'deviation bar', CDI_HSI, CDI_HSI / 2] : ['OBS', 'needle', CDI_PENUH, 2];
+  // Yang tampil di PFD. BRG1 langsung menyala dengan sumber yang benar, supaya latihannya bisa segera dimulai.
+  const layar = { brg1: vor ? 'NAV1' : 'ADF', brg2: null, dme: false, angin: 3, timer: false };
   let s; let jejak; let nilai; let intercep; let rencana; let entrySaatTiba; let ulasan; let obs; let jamHitung; let jalan; let selesai = false;
   let percepat = 1;
 
   const canvas = el('canvas', { class: 'peta', 'aria-label': 'Map, north up' });
   const peta = buatPeta(canvas);
-  const alat = kaca ? { pfd: buatPfd({ vor }) }
+  const alat = kaca ? { pfd: buatPfd({ vor, layar }) }
     : { hi: buatInstrumen.hi(), nav: vor ? buatInstrumen.vor() : buatInstrumen.rbi(), rmi: buatInstrumen.rmi(), jam: buatInstrumen.jam() };
   const status = el('p', { class: 'status', role: 'status' });
   const saran = el('section', { class: 'saran', 'aria-label': 'Hints' });
@@ -254,6 +256,7 @@ function halamanTerbang(asli, awal) {
     if (jamHitung.jalan) jamHitung.jalan = false;
     else if (jamHitung.detik > 0) jamHitung.detik = 0;
     else jamHitung.jalan = true;
+    if (kaca && !layar.timer) { layar.timer = true; softkey.susun(); }
     segarkan();
   };
 
@@ -268,14 +271,22 @@ function halamanTerbang(asli, awal) {
       onclick: (ev) => { if (!ev.detail) aksi(); }, // Enter dari keyboard
     }, teks);
   }
-  function stepper(nama, aksi, besar) {
+  /** tekan = [petunjuk, aksi], untuk kenop yang juga bisa ditekan seperti HDG dan CRS di G1000. */
+  function stepper(nama, aksi, besar, tekan) {
     const angka = el('output', { class: 'nilai' });
     const t = (n) => tahan(`${n > 0 ? '+' : '−'}${Math.abs(n)}`, `${nama} ${n > 0 ? 'plus' : 'minus'} ${Math.abs(n)}`, () => aksi(n));
     const kecil = besar === 5 ? [1] : [];
-    return { angka, elemen: el('div', { class: 'stepper' }, t(-besar), kecil.map((n) => t(-n)), el('span', { class: 'tengah' }, el('span', { class: 'nama' }, nama), angka), kecil.map(t), t(besar)) };
+    return { angka, elemen: el('div', { class: 'stepper' }, t(-besar), kecil.map((n) => t(-n)),
+      tekan ? el('button', { type: 'button', class: 'tengah tekan', title: tekan[0], onclick: tekan[1] }, el('span', { class: 'nama' }, `${nama}, push: ${tekan[2]}`), angka)
+        : el('span', { class: 'tengah' }, el('span', { class: 'nama' }, nama), angka),
+      kecil.map(t), t(besar)) };
   }
-  const kHeading = stepper(kaca ? 'HDG bug' : 'Heading bug', belokkan, 5);
-  const kObs = stepper(OBS, ubahObs, 5);
+  const kHeading = stepper(kaca ? 'HDG' : 'Heading bug', belokkan, 5,
+    kaca && ['Set the bug to the present heading', () => { s.sisa = Math.round(s.hdg) - s.hdg; segarkan(); }, 'sync']);
+  const kObs = stepper(OBS, ubahObs, 5,
+    kaca && vor && ['Center the deviation bar with the course to the station', () => { obs = norm(Math.round(bearingKe(s, ASAL))); segarkan(); }, 'center']);
+  const softkey = kaca && buatSoftkey(layar, () => segarkan());
+  const mfd = kaca && { gs: el('b'), track: el('b') };
   const kTas = stepper('Airspeed', ubahTas, 10);
 
   // Heading bug bisa diseret atau diklik di instrumennya, OBS juga. Di HSI: tepi kartunya untuk heading, tengahnya untuk course.
@@ -304,10 +315,6 @@ function halamanTerbang(asli, awal) {
   const tSaran = tombol('Hints', () => ganti('saran'));
   const tSektor = tombol('Sectors', () => ganti('sektor'));
   const tJam = tombol('Start stopwatch', jam);
-  // Di G1000 ini tombol HDG dan CRS yang ditekan ke dalam.
-  const tSync = tombol('Sync HDG', () => { s.sisa = Math.round(s.hdg) - s.hdg; segarkan(); }, { title: 'Set the bug to the present heading and roll out' });
-  const tPusat = tombol('Center CDI', () => { obs = norm(Math.round(bearingKe(s, ASAL))); segarkan(); }, { title: 'Set the CRS direct to the station' });
-  const tBrg = tombol('BRG1', () => ganti('brg'));
   const putarJeda = (ya = !jalan) => {
     jalan = ya; terakhir = null;
     tJalan.textContent = jalan ? 'Pause' : s.t ? 'Resume' : 'Play';
@@ -327,7 +334,6 @@ function halamanTerbang(asli, awal) {
     tPeta.setAttribute('aria-pressed', tampil.peta);
     tSaran.setAttribute('aria-pressed', tampil.saran);
     tSektor.setAttribute('aria-pressed', tampil.sektor);
-    tBrg.setAttribute('aria-pressed', tampil.brg);
   };
 
   // ----- Keadaan -----
@@ -422,9 +428,9 @@ function halamanTerbang(asli, awal) {
       : `Double that, kept between 20° and 90°, gives ${/^8/.test(r.sudut) ? 'an' : 'a'} ${r.sudut}° intercept.`;
     const lead = Math.round(r.lead);
     const kapan = !vor ? `Hold it until the ${bacaan(r.rbMulai, 'about ')}, then turn onto the course.`
-      : lead >= CDI_PENUH ? `Turn onto the course as soon as the ${JARUM} leaves its stop.`
+      : lead >= MENTOK ? `Turn onto the course as soon as the ${JARUM} leaves its stop.`
         : lead < 1 ? `Turn onto the course as the ${JARUM} reaches the centre.`
-          : `Turn onto the course when the ${JARUM} is about ${lead}° from the centre. Each dot is ${kaca ? CDI_PENUH / 2 : 2}°.`;
+          : `Turn onto the course when the ${JARUM} is about ${lead}° from the centre. Each dot is ${TITIK}°.`;
     return [[`Suggested heading: ${der(r.heading)}`, `From ${kini} you are ${Math.round(r.selisih)}° from the one you want. ${cara}`,
       vor ? `Set the ${OBS} to ${der(st.course)}. ${kapan}` : kapan], kanan];
   }
@@ -463,8 +469,12 @@ function halamanTerbang(asli, awal) {
   // ----- Menggambar -----
   function segarkan() {
     const bank = Math.abs(s.sisa) > 0.01 ? bankUntuk(s.tas, lajuBelok(s.tas, s.bank)) : 0;
-    const k = { ...s, obs, stasiun: st.stasiun, stopwatch: jamHitung.detik, angin: st.angin, miring: Math.sign(s.sisa) * bank, brg: tampil.brg || !vor };
+    const k = { ...s, obs, stasiun: st.stasiun, stopwatch: jamHitung.detik, stopwatchJalan: jamHitung.jalan, angin: st.angin, miring: Math.sign(s.sisa) * bank };
     for (const a of Object.values(alat)) a.perbarui(k);
+    if (kaca) {
+      const v = kecepatanDarat(s.hdg, s.tas, st.angin);
+      mfd.gs.textContent = `${Math.round(v.gs)}KT`; mfd.track.textContent = der(v.track);
+    }
     kHeading.angka.textContent = der(s.hdg + s.sisa);
     kObs.angka.textContent = der(obs);
     kTas.angka.textContent = `${s.tas} kt`;
@@ -529,7 +539,7 @@ function halamanTerbang(asli, awal) {
   const panel = kaca
     ? el('div', { class: 'panel' }, el('figure', { class: 'sel sel-pfd' },
       el('figcaption', {}, 'Primary flight display, G1000 style', keterangan), alat.pfd.svg,
-      el('div', { class: 'kenop' }, kHeading.elemen, kObs.elemen, el('div', { class: 'jajar' }, tSync, vor && tPusat, vor && tBrg, tJam))))
+      softkey.elemen, el('div', { class: 'kenop' }, kHeading.elemen, kObs.elemen)))
     : el('div', { class: 'panel' },
       sel(['Heading indicator', keterangan], alat.hi, kHeading.elemen),
       vor ? sel('VOR', alat.nav, kObs.elemen) : sel('RBI', alat.nav, el('p', { class: 'baca' }, 'Fixed card. The needle shows relative bearing.')),
@@ -538,7 +548,7 @@ function halamanTerbang(asli, awal) {
   isi.className = kaca ? 'terbang kaca' : 'terbang';
   isi.replaceChildren(
     el('div', { class: 'tugas' }, el('p', {}, arahan(st)), status),
-    el('div', { class: 'wadah-peta' }, canvas, el('div', { class: 'zoom' },
+    el('div', { class: 'wadah-peta' }, kaca && el('p', { class: 'mfd', title: 'On a G1000, ground speed and track are on the MFD' }, 'GS ', mfd.gs, ' TRK ', mfd.track), canvas, el('div', { class: 'zoom' },
       tombol('+', () => { peta.perbesar(1.3); }, { class: 'langkah', 'aria-label': 'Zoom in' }),
       tombol('−', () => { peta.perbesar(1 / 1.3); }, { class: 'langkah', 'aria-label': 'Zoom out' }),
       tombol('Fit', () => peta.perbesar(0), { class: 'langkah' }))),

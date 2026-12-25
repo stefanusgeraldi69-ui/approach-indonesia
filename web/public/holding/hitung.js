@@ -5,6 +5,7 @@
 const RAD = Math.PI / 180;
 export const STANDARD_RATE = 3;       // derajat per detik, IFH 10-12
 export const CDI_PENUH = 12;          // jarum mentok, IFH 9-11
+export const CDI_HSI = 10;            // dua titik di HSI G1000. Angkanya dari pengguna G1000, manual Garmin tidak menyebutnya. Lihat help.html
 // Tiga batas berikut pilihan simulator ini, bukan dari IFH. Ditulis juga di help.html.
 export const ZONA_BATAS = 5;          // derajat dari garis sektor
 export const KOREKSI_MAKS = 60;       // derajat koreksi outbound; lebih dari ini polanya tidak lagi berbentuk holding
@@ -37,10 +38,10 @@ export function toFrom(obs, radial) {
   return beda < 90 ? 'FROM' : 'TO';
 }
 /** Simpangan jarum CDI dalam derajat. Positif = jarum ke kanan. */
-export function cdi(obs, radial) {
+export function cdi(obs, radial, penuh = CDI_PENUH) {
   const dari = bedaSudut(radial, obs);
   const simpang = Math.abs(dari) <= 90 ? -dari : bedaSudut(radial + 180, obs);
-  return Math.max(-CDI_PENUH, Math.min(CDI_PENUH, simpang));
+  return Math.max(-penuh, Math.min(penuh, simpang));
 }
 /** MH + RB = MB (IFH 9-4). */
 export const relativeBearing = (heading, bearing) => norm(bearing - heading);
