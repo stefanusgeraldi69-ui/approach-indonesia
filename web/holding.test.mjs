@@ -4,6 +4,7 @@ import { test } from 'node:test';
 import {
   bearingKe, bedaSudut, cdi, diCourse, entry, holdingUntukAngin, intercept, jarak, kecepatanDarat, koreksiAngin, lajuBelok,
   langkah, norm, polaAngin, polaNominal, posisiDari, radialDari, radiusBelok, relativeBearing, saatnyaBelok, toFrom, bankUntuk,
+  dariHidung, trenHeading,
 } from './public/holding/hitung.js';
 import { buatPenilaiIntercept, ulasHolding } from './public/holding/ulasan.js';
 
@@ -166,6 +167,30 @@ test('angin dari barat menggeser pesawat ke timur sebesar laju kali waktu', () =
   const g = kecepatanDarat(0, 100, { dari: 270, laju: 20 });
   dekat(g.track, 11.31, 0.01);
   dekat(g.gs, 101.98, 0.01);
+});
+
+test('tren belokan HSI: 18 derajat pada standard rate, lebih pendek saat batas bank tercapai, nol saat lurus', () => {
+  assert.equal(trenHeading({ sisa: 90, tas: 100, bank: 30 }), 18);
+  assert.equal(trenHeading({ sisa: -90, tas: 100, bank: 30 }), -18);
+  assert.ok(trenHeading({ sisa: 90, tas: 230, bank: 25 }) < 18);
+  assert.equal(trenHeading({ sisa: 0, tas: 100, bank: 30 }), 0);
+});
+
+test('relative bearing dalam kata-kata untuk kokpit tanpa RBI', () => {
+  assert.equal(dariHidung(90), '90° right of the nose');
+  assert.equal(dariHidung(313), '47° left of the nose');
+  assert.equal(dariHidung(359.8), 'on the nose');
+  assert.equal(dariHidung(180), 'on the tail');
+});
+
+test('bar deviasi HSI tetap di sisi yang benar walau CRS dipasang kebalikannya', () => {
+  const RAD = Math.PI / 180;
+  for (const course of [0, 90, 200, 315]) for (const geser of [-8, 8]) {
+    const radial = course + 180 + geser; // inbound, sedikit di samping course
+    const sisi = (crs) => Math.sign(cdi(crs, radial) * Math.cos((crs - course) * RAD)); // dilihat dari hidung pesawat
+    assert.equal(sisi(course), sisi(course + 180));
+    assert.equal(sisi(course), Math.sign(geser));
+  }
 });
 
 test('koreksi angin menghasilkan track yang diminta', () => {

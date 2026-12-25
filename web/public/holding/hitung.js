@@ -45,12 +45,23 @@ export function cdi(obs, radial) {
 /** MH + RB = MB (IFH 9-4). */
 export const relativeBearing = (heading, bearing) => norm(bearing - heading);
 
+/** Relative bearing dalam kata-kata, untuk kokpit yang tidak punya RBI. */
+export function dariHidung(rb) {
+  const a = norm(Math.round(rb));
+  if (a === 0) return 'on the nose';
+  if (a === 180) return 'on the tail';
+  return a < 180 ? `${a}° right of the nose` : `${360 - a}° left of the nose`;
+}
+
 // ---------- Terbang ----------
 
 /** Laju belok: standard rate, kecuali batas bank tercapai lebih dulu. Rumus rate of turn dari PHAK 5-38. */
 export const lajuBelok = (tas, bank) => Math.min(STANDARD_RATE, (1091 * Math.tan(bank * RAD)) / tas);
 export const bankUntuk = (tas, laju) => Math.atan((laju * tas) / 1091) / RAD;
 export const radiusBelok = (tas, bank) => tas / 3600 / (lajuBelok(tas, bank) * RAD);
+
+/** Panjang vektor tren di HSI elektronik: perubahan heading 6 detik ke depan pada laju belok sekarang (IFH 6-26). */
+export const trenHeading = ({ sisa, tas, bank }) => (Math.abs(sisa) < 0.01 ? 0 : Math.sign(sisa) * 6 * lajuBelok(tas, bank));
 
 export function kecepatanDarat(heading, tas, angin) {
   const [u, w] = [vektor(heading, tas), vektorAngin(angin)];

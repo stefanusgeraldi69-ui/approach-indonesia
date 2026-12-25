@@ -2,14 +2,14 @@
 import { bearingKe, cdi, norm, radialDari, relativeBearing, toFrom } from './hitung.js';
 
 const NS = 'http://www.w3.org/2000/svg';
-const s = (tag, atribut = {}, ...anak) => {
+export const s = (tag, atribut = {}, ...anak) => {
   const e = document.createElementNS(NS, tag);
   for (const [k, v] of Object.entries(atribut)) e.setAttribute(k, v);
   e.append(...anak);
   return e;
 };
-const tulis = (x, y, teks, atribut = {}) => { const t = s('text', { x, y, ...atribut }); t.textContent = teks; return t; };
-const putar = (e, sudut) => e.setAttribute('transform', `rotate(${sudut.toFixed(2)})`);
+export const tulis = (x, y, teks, atribut = {}) => { const t = s('text', { x, y, ...atribut }); t.textContent = teks; return t; };
+export const putar = (e, sudut) => e.setAttribute('transform', `rotate(${sudut.toFixed(2)})`);
 
 const HURUF = { 0: 'N', 90: 'E', 180: 'S', 270: 'W' };
 const PESAWAT = 'M0 -20 L3 -7 L20 2 L20 6 L3 2.500 L2 14 L7 18 L7 21 L0 19 L-7 21 L-7 18 L-2 14 L-3 2.500 L-20 6 L-20 2 L-3 -7 Z';
@@ -17,7 +17,7 @@ const PESAWAT = 'M0 -20 L3 -7 L20 2 L20 6 L3 2.500 L2 14 L7 18 L7 21 L0 19 L-7 2
 const wajah = (nama, ...anak) => s('svg', { viewBox: '-120 -120 240 240', role: 'img', 'aria-label': nama, class: 'dial' },
   s('circle', { r: 117, class: 'muka' }), ...anak);
 
-function kartu(label = (a) => HURUF[a] ?? a / 10) {
+export function kartu(label = (a) => HURUF[a] ?? a / 10) {
   const g = s('g', { class: 'kartu' });
   for (let a = 0; a < 360; a += 5) {
     g.append(s('line', { y1: -104, y2: a % 10 ? -99 : a % 30 ? -94 : -91, transform: `rotate(${a})`, class: a % 30 ? 'garis' : 'garis tebal' }));
