@@ -736,6 +736,7 @@ p + table { margin-top: 1.25rem; }
   .dua-pintu > div:first-child { padding-right: 4rem; }
   .tiga-pintu { grid-template-columns: repeat(3, 1fr); }
   .tiga-pintu > div { grid-row: span 3; grid-template-rows: subgrid; padding: 0 2.5rem; border: 0; border-left: 1px solid var(--garis); }
+  .tiga-pintu .aksi { align-content: start; }
   .tiga-pintu > div:first-child { padding-left: 0; border-left: 0; }
   .tiga-pintu > div:last-child { padding-right: 0; }
   .langkah-lisensi li { grid-template-columns: 13rem 1.2fr 1fr; }
